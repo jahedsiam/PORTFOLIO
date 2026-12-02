@@ -761,7 +761,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   function group(item) {
     const category = String(item.category || "").toLowerCase();
     if (item.orient === "portrait" || /reel|short|tiktok/.test(category)) return "reels";
-    if (/vsl|explainer|sales letter/.test(category)) return "explainer";
+    if (/vsl|explainer|sales letter/.test(category + " " + String(item.title || "").toLowerCase())) return "explainer";
     if (/product/.test(category)) return "product";
     if (/\bad\b|promo|campaign/.test(category)) return "ads";
     if (/social/.test(category)) return "social";
