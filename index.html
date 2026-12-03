@@ -736,12 +736,43 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
       art.append(image);
     } else if (media?.kind === "video") {
       const video = document.createElement("video");
-      video.src = media.src + "#t=0.6";
       video.muted = true;
+      video.defaultMuted = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.preload = "none";
       video.setAttribute("aria-hidden", "true");
       art.append(video);
+      const startPreview = () => {
+        video.src = media.src;
+        video.addEventListener("loadedmetadata", () => {
+          const duration = video.duration;
+          if (Number.isFinite(duration) && duration > 0.2) {
+            video.currentTime = Math.min(1, duration * 0.3);
+          } else {
+            video.play().then(() => video.pause()).catch(() => {});
+          }
+        }, {once:true});
+        video.addEventListener("seeked", () => {
+          video.play().then(() => {
+            if (video.requestVideoFrameCallback) {
+              video.requestVideoFrameCallback(() => video.pause());
+            } else {
+              video.addEventListener("timeupdate", () => video.pause(), {once:true});
+            }
+          }).catch(() => {});
+        }, {once:true});
+        video.load();
+      };
+      if ("IntersectionObserver" in window) {
+        const observer = new IntersectionObserver(entries => {
+          if (!entries[0].isIntersecting) return;
+          observer.disconnect();
+          startPreview();
+        }, {rootMargin:"250px"});
+        observer.observe(video);
+      } else {
+        startPreview();
+      }
     } else {
       const label = document.createElement("span");
       label.textContent = item.title || "Watch video";
@@ -825,6 +856,12 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   function renderShowreel(item) {
     const node = player(item?.url);
     if (!node) return;
+    if (node instanceof HTMLVideoElement) {
+      node.preload = "auto";
+      node.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(node.duration) && node.duration > 1) node.currentTime = 1;
+      }, {once:true});
+    }
     showreelFrame.replaceChildren(node);
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
   }
