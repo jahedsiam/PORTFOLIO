@@ -431,6 +431,9 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 .hero-reel > iframe,.hero-reel > video{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;object-fit:contain;background:#111}
 .media-trigger{display:grid;place-items:center;width:100%;border:0;cursor:pointer;text-align:inherit}
 .media-trigger img,.media-trigger video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media-trigger img{opacity:0;transition:opacity .2s ease}
+.media-trigger img.preview-ready{opacity:1}
+.media-trigger.has-preview > span{opacity:0}
 .media-trigger video{opacity:0;transition:opacity .2s ease}
 .media-trigger video.preview-ready{opacity:1}
 .media-trigger span{z-index:1}
@@ -782,49 +785,35 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 
   function preview(item, art) {
     const media = mediaType(item.url);
-    const thumbnail = typeof item.thumb === "string" && videoAddress(item.thumb)?.href || 
+    const thumbnail = typeof item.thumb === "string" && videoAddress(item.thumb)?.href ||
       (media?.kind === "youtube" ? "https://img.youtube.com/vi/" + media.id + "/hqdefault.jpg" : null);
-    if (thumbnail) {
-      const image = document.createElement("img");
-      image.src = thumbnail;
-      image.alt = "";
-      image.loading = "lazy";
-      art.append(image);
-    } else if (media?.kind === "video") {
+    const label = document.createElement("span");
+    label.textContent = item.title || "Watch video";
+    art.append(label);
+
+    function addVideoPreview() {
+      if (media?.kind !== "video") return;
       const video = document.createElement("video");
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
-      video.preload = "none";
+      video.preload = "metadata";
       video.setAttribute("aria-hidden", "true");
-      const fallback = document.createElement("span");
-      fallback.textContent = item.title || "Watch video";
-      art.append(fallback, video);
+      video.addEventListener("error", () => video.remove(), {once:true});
+      const showFrame = () => {
+        video.classList.add("preview-ready");
+        art.classList.add("has-preview");
+      };
+      video.addEventListener("loadeddata", showFrame, {once:true});
+      video.addEventListener("seeked", showFrame, {once:true});
+      video.addEventListener("loadedmetadata", () => {
+        if (Number.isFinite(video.duration) && video.duration > 0.2) {
+          video.currentTime = Math.min(1, video.duration * 0.3);
+        }
+      }, {once:true});
+      art.append(video);
       const startPreview = () => {
         video.src = media.src;
-        video.addEventListener("loadedmetadata", () => {
-          const duration = video.duration;
-          if (Number.isFinite(duration) && duration > 0.2) {
-            video.currentTime = Math.min(1, duration * 0.3);
-          } else {
-            video.play().then(() => video.pause()).catch(() => {});
-          }
-        }, {once:true});
-        video.addEventListener("seeked", () => {
-          const freeze = () => {
-            video.classList.add("preview-ready");
-            video.pause();
-          };
-          video.play().then(() => {
-            if (video.requestVideoFrameCallback) {
-              video.requestVideoFrameCallback(freeze);
-            } else {
-              video.addEventListener("timeupdate", freeze, {once:true});
-            }
-          }).catch(() => {
-            if (video.readyState >= 2) video.classList.add("preview-ready");
-          });
-        }, {once:true});
         video.load();
       };
       if ("IntersectionObserver" in window) {
@@ -833,14 +822,28 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
           observer.disconnect();
           startPreview();
         }, {rootMargin:"250px"});
-        observer.observe(video);
+        observer.observe(art);
       } else {
         startPreview();
       }
+    }
+
+    if (thumbnail) {
+      const image = document.createElement("img");
+      image.alt = "";
+      image.loading = "lazy";
+      image.addEventListener("load", () => {
+        image.classList.add("preview-ready");
+        art.classList.add("has-preview");
+      }, {once:true});
+      image.addEventListener("error", () => {
+        image.remove();
+        addVideoPreview();
+      }, {once:true});
+      art.append(image);
+      image.src = thumbnail;
     } else {
-      const label = document.createElement("span");
-      label.textContent = item.title || "Watch video";
-      art.append(label);
+      addVideoPreview();
     }
   }
 
