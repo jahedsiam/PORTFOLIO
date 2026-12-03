@@ -446,6 +446,56 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 .media-stage iframe,.media-stage video{display:block;width:100%;height:100%;border:0;object-fit:contain}
 .media-dialog p{margin:0;font-size:15px}
 </style>
+<style id="desktop-work-alignment">
+.project-grid{align-items:start}
+@media(min-width:951px){
+  .project-grid > .project:last-child:nth-child(3n+1){
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns:minmax(0,2fr) minmax(250px,1fr);
+    gap:clamp(24px,3vw,48px);
+    align-items:center;
+    padding-top:24px;
+    border-top:1px solid #e5e6e9;
+  }
+  .project-grid > .project:last-child:nth-child(3n+1) .project-art{aspect-ratio:16/9}
+  .project-grid > .project:last-child:nth-child(3n+1) .project-info{padding:0}
+  .project-grid > .project:last-child:nth-child(3n+1) h3{font-size:clamp(28px,3vw,44px)}
+}
+.reel-showcase{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,760px);
+  gap:clamp(24px,3vw,48px);
+  align-items:start;
+  margin:72px 0 0;
+  padding-top:36px;
+  border-top:1px solid #e5e6e9;
+}
+.reel-intro{max-width:450px}
+.reel-intro .section-label{margin:0 0 16px}
+.reel-intro h3{margin:0;font-size:clamp(32px,3.4vw,52px);font-weight:500;letter-spacing:-.055em;line-height:1.02}
+.reel-intro > p:last-child{max-width:32ch;margin:20px 0 0;color:#555860;font-size:14px}
+.reel-viewport{width:100%;min-width:0;margin:0}
+.reel-track{width:100%}
+.reel-card{flex:0 0 calc((100% - 18px)/2)}
+.filter-empty{margin:32px 0 0;padding:35px 0;color:#555860;font-size:16px;text-align:center}
+.longform-viewport{width:100%}
+.longform-track{width:100%}
+.longform-card{flex:0 0 calc((100% - 20px)/2)}
+.longform-track.single{justify-content:center}
+.longform-track.single .longform-card{flex-basis:min(100%,920px)}
+@media(max-width:900px){
+  .reel-showcase{grid-template-columns:1fr;gap:24px;margin-top:56px}
+  .reel-intro{max-width:650px}
+  .reel-viewport{max-width:680px;margin:0 auto}
+  .longform-card{flex-basis:calc((100% - 20px)/2)}
+}
+@media(max-width:560px){
+  .reel-showcase{margin-top:44px;padding-top:28px}
+  .reel-intro h3{font-size:32px}
+  .reel-card{flex-basis:calc((100% - 12px)/2)}
+}
+</style>
 </head>
 <body>
 <header class="shell topbar">
@@ -483,8 +533,9 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
     <article class="project" data-category="ads"><div class="project-art" style="--art:#d7c9c2"><small>Ad creative</small><span>Make it clear</span></div><div class="project-info"><div><h3>Ad creative</h3><p>Hook · Story · Action</p></div></div></article>
     <article class="project" data-category="explainer"><div class="project-art" style="--art:#c8d0ca"><small>VSL</small><span>Make the offer clear</span></div><div class="project-info"><div><h3>Video sales letter</h3><p>Clear, persuasive storytelling</p></div></div></article>
   </div>
+  <p class="filter-empty" id="filterEmpty" hidden>No videos in this category yet. Explore the other work above.</p>
   <div class="reel-showcase" id="reelShowcase" aria-label="Reels carousel">
-    
+    <div class="reel-intro"><p class="section-label">Reels</p><h3>Short stories with a strong first frame.</h3><p>Vertical edits for Reels, Shorts, and TikTok. Scroll through the work.</p></div>
     <div class="reel-viewport" id="reelViewport" tabindex="0" aria-label="Automatically scrolling reels">
       <div class="reel-track">
         <article class="reel-card"><div class="reel-art"><span>Creator reel</span></div><h3>Creator reel</h3><p>Short-form storytelling</p></article>
@@ -573,16 +624,19 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
  var grid=document.getElementById("projectGrid");
  var reels=document.getElementById("reelShowcase");
  var vsl=document.getElementById("longFormShowcase");
+ var empty=document.getElementById("filterEmpty");
  function showFilter(key){
    buttons.forEach(function(b){b.classList.toggle("active",b.dataset.filter===key)});
+   empty.hidden=true;
    if(key==="reels"){grid.hidden=true;reels.hidden=false;vsl.hidden=true;return}
-   if(key==="explainer"){
-     grid.hidden=false;reels.hidden=true;vsl.hidden=false;
-     grid.querySelectorAll(".project").forEach(function(card){card.hidden=card.dataset.category!=="explainer"});
-     return;
-   }
+   if(key==="explainer"){grid.hidden=true;reels.hidden=true;vsl.hidden=false;return}
    reels.hidden=key!=="all";vsl.hidden=true;grid.hidden=false;
-   grid.querySelectorAll(".project").forEach(function(card){card.hidden=key!=="all"&&card.dataset.category!==key});
+   var visible=0;
+   grid.querySelectorAll(".project").forEach(function(card){
+     card.hidden=key!=="all"&&card.dataset.category!==key;
+     if(!card.hidden)visible++;
+   });
+   if(key!=="all" && visible===0){grid.hidden=true;empty.hidden=false}
  }
  buttons.forEach(function(button){button.addEventListener("click",function(){showFilter(button.dataset.filter)})});
  var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -861,6 +915,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
     if (!gallery.children.length) emptyMessage(gallery, "No films in this category yet.");
     if (!reelTrack.children.length) emptyMessage(reelTrack, "Reels will appear here soon.");
     if (!vslTrack.children.length) emptyMessage(vslTrack, "Video sales letters will appear here soon.");
+    vslTrack.classList.toggle("single", vslTrack.querySelectorAll(".longform-card").length === 1);
   }
 
   function renderShowreel(item) {
