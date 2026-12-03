@@ -431,6 +431,8 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 .hero-reel > iframe,.hero-reel > video{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;object-fit:contain;background:#111}
 .media-trigger{display:grid;place-items:center;width:100%;border:0;cursor:pointer;text-align:inherit}
 .media-trigger img,.media-trigger video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media-trigger video{opacity:0;transition:opacity .2s ease}
+.media-trigger video.preview-ready{opacity:1}
 .media-trigger span{z-index:1}
 .media-trigger:focus-visible{outline:3px solid #2937d6;outline-offset:3px}
 .media-empty{grid-column:1/-1;color:#62656d;font-size:16px}
@@ -741,7 +743,9 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
       video.playsInline = true;
       video.preload = "none";
       video.setAttribute("aria-hidden", "true");
-      art.append(video);
+      const fallback = document.createElement("span");
+      fallback.textContent = item.title || "Watch video";
+      art.append(fallback, video);
       const startPreview = () => {
         video.src = media.src;
         video.addEventListener("loadedmetadata", () => {
@@ -753,13 +757,19 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
           }
         }, {once:true});
         video.addEventListener("seeked", () => {
+          const freeze = () => {
+            video.classList.add("preview-ready");
+            video.pause();
+          };
           video.play().then(() => {
             if (video.requestVideoFrameCallback) {
-              video.requestVideoFrameCallback(() => video.pause());
+              video.requestVideoFrameCallback(freeze);
             } else {
-              video.addEventListener("timeupdate", () => video.pause(), {once:true});
+              video.addEventListener("timeupdate", freeze, {once:true});
             }
-          }).catch(() => {});
+          }).catch(() => {
+            if (video.readyState >= 2) video.classList.add("preview-ready");
+          });
         }, {once:true});
         video.load();
       };
