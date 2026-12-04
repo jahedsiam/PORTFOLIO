@@ -783,9 +783,12 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
     return link;
   }
 
+  const savedPosters = new Map([["zjq0d2do","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/AD_3_V1_-5DT5nFMiNw8XpQ9ZVyS2Gjp9yrqdTG.mp4"],["8p0jrteu","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Sequence_02-btPzVUimK1BnGXx31y7obbkxcOhUUk.mp4"],["rh08uy9g","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/5_youtube_videos-B6515OHo2Gy1t8x5KtSnSWKNJYISLR.mp4"],["9uqeo0bc","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Sequence_03-lTdrOa7Tlacsb7LKTTr5QsNc3LbfTw.mp4"],["r6xb41oz","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Sequence_04-ULPMcwN8b8naFQCAZ2iSoXWGnZmaYi.mp4"],["howx3nmj","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Othello_1-vDSTETuxGe8h1tGHX5PYryefaLbU9H.mp4"],["x6h3qnzc","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Salesgraph-8RWj3WBV3T5jRbmPhgCny01lyD9p6F.mp4"],["ovuy8f0o","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Oliver_01-xNJKMzc5OTJ00cMMl5JAIE2X4ppNLf.mp4"],["lwyfzmtf","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/ATRIA-qnv9Hgbl0taJAH855hyCNK1ABobRzq.mp4"],["4y98utwd","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Low_res_2-B5CGXnUFo5icd7vbDvFeyjbOvJ0IN0.mp4"],["xkiwhknt","https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/videos/Iman_Gadzi_Style_01-aQrQxq0ZOUEEB73xDmsycpXOxxiSl1.mp4"]]);
+
   function preview(item, art) {
     const media = mediaType(item.url);
-    const thumbnail = typeof item.thumb === "string" && videoAddress(item.thumb)?.href ||
+    const uploadedPoster = savedPosters.get(String(item.id)) === String(item.url) ? "/thumbnails/" + item.id + ".jpg" : null;
+    const thumbnail = (typeof item.thumb === "string" && videoAddress(item.thumb)?.href) || uploadedPoster ||
       (media?.kind === "youtube" ? "https://img.youtube.com/vi/" + media.id + "/hqdefault.jpg" : null);
     const label = document.createElement("span");
     label.textContent = item.title || "Watch video";
@@ -925,6 +928,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
     const node = player(item?.url);
     if (!node) return;
     if (node instanceof HTMLVideoElement) {
+      if (item.url === "https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/showreel/SHowreel-RxQLzZdFTm87wiJWwmRjVhPxvsT0tL.mp4") node.poster = "/thumbnails/showreel.jpg";
       node.preload = "auto";
       node.addEventListener("loadedmetadata", () => {
         if (Number.isFinite(node.duration) && node.duration > 1) node.currentTime = 1;
