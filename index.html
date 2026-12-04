@@ -727,8 +727,9 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   });
 
   function videoAddress(value) {
+    if (typeof value !== "string" || !value.trim()) return null;
     try {
-      const address = new URL(String(value), location.href);
+      const address = new URL(value.trim(), location.href);
       return ["https:", "http:"].includes(address.protocol) ? address : null;
     } catch {
       return null;
