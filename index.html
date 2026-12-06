@@ -106,10 +106,11 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 </style>
 <style id="center-hero-actions">.hero-actions{width:100%;justify-content:center;margin-top:36px}@media(max-width:800px){.hero-actions{justify-content:center}}</style>
 <style id="hero-showreel-layout">
-.hero{padding-top:clamp(64px,8vw,104px)}
-.hero-intro{text-align:center;max-width:980px;margin:0 auto 40px}
+.hero{padding-top:clamp(32px,4.5vw,60px)}
+.hero-intro{text-align:center;max-width:1200px;margin:0 auto 40px}
 .hero-intro .kicker{margin:26px 0 0}
-.hero-intro h1{max-width:900px;margin:22px auto 0}
+.hero-intro h1{max-width:1200px;margin:22px auto 0;font-size:clamp(32px,7vw,108px);line-height:1.02}
+.hero-title-line{display:block;white-space:nowrap}
 .hero-reel{position:relative;display:grid;place-items:center;width:100%;aspect-ratio:16 / 9;overflow:hidden;background:linear-gradient(118deg,#13151b 0%,#252833 45%,#3c3f49 100%);color:#fff}
 .hero-reel::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 72% 30%,rgba(121,130,221,.34),transparent 38%),linear-gradient(135deg,transparent 35%,rgba(255,255,255,.08) 52%,transparent 70%)}
 .reel-label{position:absolute;top:20px;left:22px;color:rgba(255,255,255,.8);font-size:10px;letter-spacing:.16em}
@@ -321,13 +322,17 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 }
 @media (max-width: 500px) {
   .topbar {
-    grid-template-columns: minmax(0, 1fr) auto;
-    row-gap: 8px;
-    padding: 16px 0 6px;
+    width: calc(100% - 20px);
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: clamp(4px, 1.4vw, 8px);
+    row-gap: 0;
+    padding: 12px 0;
   }
-  .header-links { grid-area: 2 / 1 / auto / -1; gap: 8px; }
-  .header-links a { padding-inline: 6px; }
-  .header-cta { grid-area: 1 / 2; }
+  .topbar .brand { white-space: nowrap; font-size: clamp(9px, 2.4vw, 12px); line-height: 1.2; letter-spacing: .05em; }
+  .topbar .brand small { font-size: clamp(5px, 1.6vw, 8px); letter-spacing: .04em; }
+  .header-links { grid-area: 1 / 2; min-width: 0; gap: clamp(3px, 1vw, 7px); }
+  .header-links a { padding-inline: 0; font-size: clamp(8px, 2.2vw, 10px); letter-spacing: -.02em; }
+  .header-cta { grid-area: 1 / 3; min-height: 44px; padding-inline: clamp(5px, 1.5vw, 9px); font-size: clamp(8px, 2.1vw, 10px); letter-spacing: 0; }
 }
 </style>
 <style id="portfolio-inquiry-design">
@@ -439,32 +444,25 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 .media-trigger span{z-index:1}
 .media-trigger:focus-visible{outline:3px solid #2937d6;outline-offset:3px}
 .media-empty{grid-column:1/-1;color:#62656d;font-size:16px}
-.media-dialog{width:min(94vw,1000px);max-width:none;max-height:95vh;padding:16px;border:0;border-radius:16px;background:#17191f;color:#fff}
+.media-dialog{position:relative;width:min(96vw,1100px);max-width:none;max-height:none;margin:auto;padding:0;overflow:visible;border:0;border-radius:16px;background:transparent;color:#fff;box-shadow:none}
 .media-dialog::backdrop{background:rgba(0,0,0,.85)}
-.media-dialog[open]{display:grid;gap:12px}
-.media-dialog > button{justify-self:end;border:1px solid #777;border-radius:50%;width:38px;height:38px;background:#222;color:#fff;font-size:23px;cursor:pointer}
-.media-stage{position:relative;width:100%;aspect-ratio:16/9;background:#08090b}
-.media-dialog.portrait{width:min(94vw,440px)}
-.media-dialog.portrait .media-stage{aspect-ratio:9/16;max-height:75vh}
-.media-stage iframe,.media-stage video{display:block;width:100%;height:100%;border:0;object-fit:contain}
-.media-dialog p{margin:0;font-size:15px}
+.media-dialog[open]{display:block}
+.media-dialog > button{position:absolute;z-index:2;top:12px;right:12px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(15,16,20,.78);color:#fff;font-size:27px;line-height:1;cursor:pointer}
+.media-dialog > button:focus-visible{outline:3px solid #90b9ff;outline-offset:3px}
+.media-stage{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:16px;background:#08090b}
+.media-stage iframe,.media-stage video{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;object-fit:contain;background:#08090b}
 </style>
 <style id="desktop-work-alignment">
-.project-grid{align-items:start}
-@media(min-width:951px){
-  .project-grid > .project:last-child:nth-child(3n+1){
-    grid-column:1/-1;
-    display:grid;
-    grid-template-columns:minmax(0,2fr) minmax(250px,1fr);
-    gap:clamp(24px,3vw,48px);
-    align-items:center;
-    padding-top:24px;
-    border-top:1px solid #e5e6e9;
-  }
-  .project-grid > .project:last-child:nth-child(3n+1) .project-art{aspect-ratio:16/9}
-  .project-grid > .project:last-child:nth-child(3n+1) .project-info{padding:0}
-  .project-grid > .project:last-child:nth-child(3n+1) h3{font-size:clamp(28px,3vw,44px)}
-}
+.project-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:34px 20px}
+.project-grid > .project{min-width:0}
+.project-grid > .project .project-art{aspect-ratio:16/9}
+.project-grid > .project .project-info{padding-top:14px}
+.project-placeholder .project-art{display:flex;align-items:center;justify-content:center;border:1px solid #dfe1e8;background:#f5f6f9!important}
+.project-placeholder .project-art::before{display:none}
+.project-placeholder .placeholder-mark{display:grid;place-items:center;width:54px;height:54px;border:1px solid #c9cdd8;border-radius:50%;color:#383e58;font-size:30px;font-style:normal;font-weight:300;line-height:1}
+.project-placeholder .project-info h3{color:#363942}
+@media(max-width:1100px){.project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.project-grid{grid-template-columns:1fr}}
 .reel-showcase{
   display:grid;
   grid-template-columns:minmax(0,1fr) minmax(0,760px);
@@ -499,6 +497,130 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   .reel-card{flex-basis:calc((100% - 12px)/2)}
 }
 </style>
+<style id="reels-full-width-preview">
+/* Full-width reel gallery: four vertical films fill the desktop page. */
+.reel-showcase{
+  display:block;
+  width:100vw;
+  max-width:none;
+  margin:clamp(52px,6vw,96px) 0 0 calc(50% - 50vw);
+  padding:clamp(22px,3vw,42px) clamp(18px,4vw,80px) 0;
+  border-top:1px solid #e5e6e9;
+}
+.reel-viewport{width:100%;max-width:none;min-width:0;margin:0;overflow-x:auto;scroll-snap-type:x mandatory}
+.reel-track{display:flex;width:100%;gap:18px}
+.reel-card{flex:0 0 calc(25% - 13.5px);min-width:0;scroll-snap-align:start}
+.reel-art{width:100%;aspect-ratio:9/16}
+.reel-card h3{margin:14px 0 2px;font-size:clamp(17px,1.3vw,22px)}
+.reel-card p{margin:0;color:#62656d;font-size:11px;letter-spacing:.1em;text-transform:uppercase}
+@media(max-width:1599px){.reel-card{flex-basis:calc(33.33333% - 12px)}}
+@media(max-width:1100px){.reel-card{flex-basis:calc(50% - 9px)}}
+@media(max-width:640px){
+  .reel-showcase{margin-top:44px;padding:22px 16px 0}
+  .reel-card{flex-basis:100%}
+}
+</style>
+<style id="pricing-overlay-design">
+.pricing-dialog{
+  width:min(1180px,calc(100vw - 16px));
+  max-width:none;
+  max-height:calc(100dvh - 16px);
+  margin:auto;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #e4e5e9;
+  border-radius:20px;
+  background:#fff;
+  color:#171817;
+  box-shadow:0 24px 80px rgba(10,12,18,.22);
+}
+.pricing-dialog::backdrop{
+  background:rgba(14,16,22,.28);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+.pricing-dialog .shell{width:min(1080px,calc(100% - 56px))}
+.pricing-dialog #pricing.pricing-section{padding:30px 0 24px}
+.pricing-dialog #pricing .pricing-heading{max-width:none;margin:0 0 24px;text-align:center}
+.pricing-dialog #pricing .pricing-heading h2{max-width:740px;margin:8px auto 0;text-align:center;font-size:56px;line-height:1.03}
+.pricing-dialog #pricing .pricing-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pricing-dialog #pricing .pricing-side{grid-column:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:1.24fr 1fr}
+.pricing-dialog #pricing .price-main{min-height:294px}
+.pricing-dialog #pricing .custom-card{min-height:0}
+.pricing-close{
+  position:absolute;
+  top:12px;
+  right:12px;
+  z-index:3;
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  border:1px solid #d9dbe1;
+  border-radius:50%;
+  background:#fff;
+  color:#171817;
+  font-size:25px;
+  line-height:1;
+  cursor:pointer;
+}
+.pricing-close:hover{background:#171817;color:#fff}
+.pricing-close:focus-visible{outline:3px solid #2937d6;outline-offset:3px}
+body.pricing-open{overflow:hidden}
+@media(max-width:650px){
+  .pricing-dialog{border-radius:14px}
+}
+</style>
+<style id="mobile-work-desktop-layout">
+/* Show three video tiles at a time on narrow screens. */
+@media(max-width:640px){
+  .hero-intro{margin-bottom:18px}
+  .hero-intro .kicker{margin-top:14px}
+  .hero-intro h1{margin-top:12px}
+  .hero-actions{margin-top:18px}
+  #work.work{padding-top:38px;padding-bottom:42px}
+  #work.shell{width:calc(100% - 20px)}
+  #work .section-head{display:flex;align-items:end;gap:10px;margin-bottom:20px}
+  #work .section-head .section-heading{font-size:clamp(22px,6vw,34px)}
+  #work .section-head > p{max-width:42%;margin:0;font-size:9px;line-height:1.35}
+  #work .filters{gap:clamp(7px,2vw,14px);margin-bottom:20px;padding-bottom:6px}
+  #work .filter{padding:4px 0 9px;font-size:9px}
+  #work .filter.active:after{bottom:-12px}
+  #projectGrid.project-grid{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:8px}
+  #projectGrid.project-grid::-webkit-scrollbar{display:none}
+  #projectGrid.project-grid > .project{flex:0 0 calc((100% - 16px)/3);min-width:0;scroll-snap-align:start}
+  #projectGrid .project-info{padding-top:5px}
+  #projectGrid .project-info h3{font-size:clamp(11px,3vw,14px);line-height:1.15;overflow-wrap:anywhere}
+  #projectGrid .project-info p{margin-top:3px;font-size:8px;line-height:1.2;letter-spacing:0;overflow-wrap:anywhere}
+  #projectGrid .project-art span{max-width:100%;padding:3px;font-size:clamp(12px,3.3vw,16px);text-align:center;overflow-wrap:anywhere}
+  #projectGrid .project-placeholder .placeholder-mark{width:28px;height:28px;padding:0;font-size:18px}
+  #reelShowcase.reel-showcase{margin-top:30px;padding:16px 10px 0}
+  #reelViewport .reel-track{gap:7px}
+  #reelViewport .reel-card{flex:0 0 calc((100% - 14px)/3)}
+  #reelViewport .reel-card h3{margin:5px 0 2px;font-size:clamp(11px,3vw,14px);line-height:1.2;overflow-wrap:anywhere}
+  #reelViewport .reel-card p{font-size:8px;line-height:1.2;letter-spacing:0;overflow-wrap:anywhere}
+  #reelViewport .reel-art span{padding:3px;font-size:12px}
+  #longFormShowcase .longform-track{gap:10px}
+  #longFormShowcase .longform-track.single{justify-content:flex-start}
+  #longFormShowcase .longform-card,
+  #longFormShowcase .longform-track.single .longform-card{flex:0 0 calc((100% - 20px)/3)}
+  #longFormShowcase .longform-card h3{margin-top:6px;font-size:12px;line-height:1.2}
+  #longFormShowcase .longform-card p{font-size:8px;line-height:1.2}
+  #longFormShowcase .longform-art span{padding:4px;font-size:14px;overflow-wrap:anywhere}
+  #longFormShowcase.longform-showcase{margin-top:24px;padding-top:18px}
+  .services{padding:42px 0}
+  .services .service-grid{margin-top:20px}
+  .services .service{min-height:0;padding:14px 12px}
+  .services .service h3{margin-top:18px}
+  .benefits{padding-top:42px;padding-bottom:38px}
+  .benefits .section-head{margin-bottom:18px}
+  .benefits .benefit-grid{margin-top:0}
+  .benefits .benefit-grid article{padding-top:13px;padding-bottom:13px}
+  .process{padding-top:42px;padding-bottom:44px}
+  .process .process-intro{gap:14px;margin-bottom:22px}
+  .process .step{gap:8px;padding:16px 0}
+}
+</style>
 </head>
 <body>
 <header class="shell topbar">
@@ -507,7 +629,6 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
     <a href="#services">Services</a>
     <a href="#benefits">Benefits</a>
     <a href="#work">Projects</a>
-    <a href="#pricing">Pricing</a>
   </nav>
   <a class="btn primary header-cta" href="#pricing">Start a project ↗</a>
 </header>
@@ -516,7 +637,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
     <div class="hero-intro">
       <span class="pill"><span class="dot"></span> Available for select projects</span>
       <p class="kicker">Bangladesh / Worldwide</p>
-      <h1>Make every frame <em>feel</em> intentional.</h1>
+      <h1><span class="hero-title-line">Make every frame</span> <span class="hero-title-line"><em>feel</em> intentional.</span></h1>
     </div>
     <div class="hero-reel" aria-label="Showreel video placeholder">
       <span class="reel-label">SHOWREEL · 2026</span>
@@ -530,7 +651,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   <div class="filters" role="group" aria-label="Filter projects">
     <button class="filter active" data-filter="all">All work</button><button class="filter" data-filter="product">Product films</button><button class="filter" data-filter="social">Social edits</button><button class="filter" data-filter="reels">Reels</button><button class="filter" data-filter="ads">Ads</button><button class="filter" data-filter="explainer">VSL</button>
   </div>
-  <div class="project-grid" id="projectGrid">
+  <div class="project-grid" id="projectGrid" tabindex="0" aria-label="Project videos; scroll sideways to see more">
     <article class="project" data-category="product"><div class="project-art" style="--art:#d8c7b0"><small>Product film</small><span>Form / Function</span></div><div class="project-info"><div><h3>Product film</h3><p>Story-led product edit</p></div></div></article>
     <article class="project" data-category="social"><div class="project-art" style="--art:#d8d8cc"><small>Social edit</small><span>Cut to rhythm</span></div><div class="project-info"><div><h3>Short-form content</h3><p>Reels · Shorts · TikTok</p></div></div></article>
     <article class="project" data-category="ads"><div class="project-art" style="--art:#d7c9c2"><small>Ad creative</small><span>Make it clear</span></div><div class="project-info"><div><h3>Ad creative</h3><p>Hook · Story · Action</p></div></div></article>
@@ -538,7 +659,6 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   </div>
   <p class="filter-empty" id="filterEmpty" hidden>No videos in this category yet. Explore the other work above.</p>
   <div class="reel-showcase" id="reelShowcase" aria-label="Reels carousel">
-    <div class="reel-intro"><p class="section-label">Reels</p><h3>Short stories with a strong first frame.</h3><p>Vertical edits for Reels, Shorts, and TikTok. Scroll through the work.</p></div>
     <div class="reel-viewport" id="reelViewport" tabindex="0" aria-label="Automatically scrolling reels">
       <div class="reel-track">
         <article class="reel-card"><div class="reel-art"><span>Creator reel</span></div><h3>Creator reel</h3><p>Short-form storytelling</p></article>
@@ -573,9 +693,11 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   <section class="shell process" id="process"><div class="process-intro"><div><p class="section-label">Process</p><h2 class="section-heading">A thoughtful cut, step by step.</h2></div><p>Clear checkpoints keep the work moving from brief to delivery, with room for feedback along the way.</p></div>
     <div class="steps"><article class="step"><h3>Understand the brief</h3><p>We align on audience, platform, goals, references, and delivery needs.</p></article><article class="step"><h3>Shape the story</h3><p>I organize the footage, find the strongest moments, and build the first cut.</p></article><article class="step"><h3>Polish & deliver</h3><p>We refine pacing, sound, color, captions, and final platform formats.</p></article></div>
   </section>
+<dialog class="pricing-dialog" id="pricingDialog" aria-labelledby="pricing-title">
+  <button class="pricing-close" id="pricingClose" type="button" aria-label="Close pricing">×</button>
 <section class="pricing-section" id="pricing">
   <div class="shell">
-    <div class="pricing-heading"><p class="section-label">Pricing</p><h2 class="section-heading">Choose the best package for you.</h2></div>
+    <div class="pricing-heading"><p class="section-label">Pricing</p><h2 class="section-heading" id="pricing-title">Choose the best package for you.</h2></div>
     <div class="pricing-grid">
       <article class="price-card">
         <div class="price-main"><span class="availability"><i></i> 3 spots available</span><h3>Single edit</h3><p>A single short or long form video edit</p><div class="price">$199</div><a class="price-button" href="#contact">Book a call <span>↗</span></a></div>
@@ -592,6 +714,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
     </div>
   </div>
 </section>
+</dialog>
   <section id="contact" class="contact-inquiry" aria-labelledby="contact-title">
   <div class="shell inquiry-layout">
     <div class="inquiry-intro">
@@ -631,6 +754,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
  function showFilter(key){
    buttons.forEach(function(b){b.classList.toggle("active",b.dataset.filter===key)});
    empty.hidden=true;
+   grid.scrollLeft=0;
    if(key==="reels"){grid.hidden=true;reels.hidden=false;vsl.hidden=true;return}
    if(key==="explainer"){grid.hidden=true;reels.hidden=true;vsl.hidden=false;return}
    reels.hidden=key!=="all";vsl.hidden=true;grid.hidden=false;
@@ -714,8 +838,8 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   closeButton.setAttribute("aria-label", "Close video");
   const stage = document.createElement("div");
   stage.className = "media-stage";
-  const caption = document.createElement("p");
-  dialog.append(closeButton, stage, caption);
+  dialog.setAttribute("aria-label", "Video preview");
+  dialog.append(closeButton, stage);
   document.body.append(dialog);
   closeButton.addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", event => {
@@ -723,7 +847,22 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   });
   dialog.addEventListener("close", () => {
     stage.replaceChildren();
-    dialog.classList.remove("portrait");
+  });
+  let activeVideoSize = {width:16,height:9};
+  function sizeVideoPreview(width,height) {
+    if (!(width > 0 && height > 0)) return;
+    activeVideoSize = {width,height};
+    const viewWidth = window.visualViewport?.width || window.innerWidth;
+    const viewHeight = window.visualViewport?.height || window.innerHeight;
+    const ratio = width / height;
+    dialog.style.width = Math.floor(Math.min(viewWidth * .96, viewHeight * .86 * ratio, ratio < 1 ? 480 : 1100)) + "px";
+    stage.style.aspectRatio = width + " / " + height;
+  }
+  window.addEventListener("resize", () => {
+    if (dialog.open) sizeVideoPreview(activeVideoSize.width,activeVideoSize.height);
+  });
+  window.visualViewport?.addEventListener("resize", () => {
+    if (dialog.open) sizeVideoPreview(activeVideoSize.width,activeVideoSize.height);
   });
 
   function videoAddress(value) {
@@ -854,8 +993,11 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   function openVideo(item) {
     const node = player(item.url);
     if (!node) return;
-    caption.textContent = item.title || "Video";
-    dialog.classList.toggle("portrait", item.orient === "portrait");
+    dialog.setAttribute("aria-label", (item.title || "Video") + " preview");
+    sizeVideoPreview(item.orient === "portrait" ? 9 : 16,item.orient === "portrait" ? 16 : 9);
+    if (node instanceof HTMLVideoElement) {
+      node.addEventListener("loadedmetadata", () => sizeVideoPreview(node.videoWidth,node.videoHeight), {once:true});
+    }
     stage.replaceChildren(node);
     dialog.showModal();
   }
@@ -919,6 +1061,12 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
         if (category === "explainer") vslTrack.append(card(item, "vsl", category));
       }
     });
+    if (gallery.children.length === 7) {
+      const placeholder = document.createElement("article");
+      placeholder.className = "project project-placeholder";
+      placeholder.innerHTML = '<div class="project-art"><span class="placeholder-mark" aria-hidden="true">+</span></div><div class="project-info"><div><h3>Coming soon</h3><p>Next video</p></div></div>';
+      gallery.append(placeholder);
+    }
     if (!gallery.children.length) emptyMessage(gallery, "No films in this category yet.");
     if (!reelTrack.children.length) emptyMessage(reelTrack, "Reels will appear here soon.");
     if (!vslTrack.children.length) emptyMessage(vslTrack, "Video sales letters will appear here soon.");
@@ -973,6 +1121,62 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
   }
 
   loadMedia();
+})();
+</script>
+<script id="pricing-modal-behavior">
+(() => {
+  const dialog = document.getElementById("pricingDialog");
+  const close = document.getElementById("pricingClose");
+  const pricing = document.getElementById("pricing");
+  function fitPricing() {
+    if (!dialog.open) return;
+    const canvasWidth = 1120;
+    pricing.style.position = "static";
+    pricing.style.width = canvasWidth + "px";
+    pricing.style.left = "";
+    pricing.style.transform = "";
+    dialog.style.width = "";
+    dialog.style.height = "";
+    const height = pricing.scrollHeight;
+    const availableHeight = (window.visualViewport?.height || window.innerHeight) - 16;
+    const availableWidth = window.innerWidth - 16;
+    const scale = Math.min(.88, availableWidth / canvasWidth, availableHeight / height);
+    pricing.style.position = "absolute";
+    pricing.style.top = "0";
+    pricing.style.left = "0";
+    pricing.style.transformOrigin = "top left";
+    pricing.style.transform = "scale(" + scale + ")";
+    dialog.style.width = Math.ceil(canvasWidth * scale) + "px";
+    dialog.style.height = Math.ceil(height * scale) + "px";
+  }
+  function showPricing() {
+    if (dialog.open) return;
+    dialog.showModal();
+    document.body.classList.add("pricing-open");
+    fitPricing();
+    close.focus();
+  }
+  document.querySelectorAll('a[href="#pricing"]').forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      showPricing();
+    });
+  });
+  if (window.location.hash === "#pricing") showPricing();
+  close.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("close", () => document.body.classList.remove("pricing-open"));
+  window.addEventListener("resize", fitPricing);
+  window.visualViewport?.addEventListener("resize", fitPricing);
+  dialog.querySelectorAll('a[href="#contact"]').forEach(link => {
+    link.addEventListener("click", event => {
+      event.preventDefault();
+      dialog.close();
+      document.getElementById("contact").scrollIntoView({behavior:"smooth",block:"start"});
+    });
+  });
 })();
 </script>
 </body>
