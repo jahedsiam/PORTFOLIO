@@ -622,10 +622,10 @@ body.pricing-open{overflow:hidden}
 }
 </style>
 <style id="continuous-video-preview">
-@keyframes drift-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes drift-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .continuous-track{display:flex!important;gap:0!important;width:max-content!important;will-change:transform}
-.marquee-viewport.is-ready .continuous-track{animation:drift-right var(--drift-duration,90s) linear infinite}
-.marquee-viewport:focus-within .continuous-track,.marquee-viewport.is-touching .continuous-track,body.media-open .continuous-track,body.pricing-open .continuous-track{animation-play-state:paused}
+.marquee-viewport.is-ready .continuous-track{animation:drift-left var(--drift-duration,90s) linear infinite}
+body.media-open .continuous-track,body.pricing-open .continuous-track{animation-play-state:paused}
 .marquee-viewport{scroll-snap-type:none!important;scrollbar-width:none}
 .marquee-viewport::-webkit-scrollbar{display:none}
 #projectGrid.project-grid{display:block;overflow-x:auto}
@@ -639,13 +639,24 @@ body.pricing-open{overflow:hidden}
 #reelViewport .reel-continuous-set .reel-card{flex:none;width:calc((var(--reel-width,100vw) - 54px)/4);scroll-snap-align:none}
 #longViewport .longform-continuous-set{display:flex;flex:none;gap:20px;width:max-content;padding-right:20px}
 #longViewport .longform-continuous-set .longform-card{flex:none;width:calc((var(--longform-width,920px) - 20px)/2);scroll-snap-align:none}
+@media(min-width:641px){
+  #work.shell{width:calc(100% - clamp(36px,8vw,160px));max-width:none}
+  #reelShowcase.reel-showcase{margin-top:28px;padding-top:24px;border-top:0;position:relative}
+  #reelShowcase.reel-showcase::before{content:"";position:absolute;top:0;left:clamp(18px,4vw,80px);right:clamp(18px,4vw,80px);height:1px;background:#e5e6e9}
+  #reelViewport .reel-continuous-set{gap:20px;padding-right:20px}
+  #reelViewport .reel-continuous-set .reel-card{width:calc((var(--reel-width,100vw) - 80px)/4)}
+  #reelViewport .reel-card h3{font-size:23px;line-height:1.1}
+  #reelViewport .reel-card p{letter-spacing:.08em}
+}
 @media(max-width:640px){
   #projectGrid.project-grid{display:block;overflow-x:auto}
   #projectGrid .project-continuous-set{display:flex;gap:8px;width:max-content;padding-right:8px}
   #projectGrid .project-continuous-set .project{flex:none;width:calc((var(--project-width,100vw) - 16px)/3)}
   #projectGrid .project-continuous-set .project-info{padding-top:5px}
-  #reelViewport .reel-continuous-set{gap:7px;padding-right:7px}
-  #reelViewport .reel-continuous-set .reel-card{width:calc((var(--reel-width,100vw) - 14px)/3)}
+  #reelShowcase.reel-showcase{margin-top:18px;border-top:0;position:relative}
+  #reelShowcase.reel-showcase::before{content:"";position:absolute;top:0;left:10px;right:10px;height:1px;background:#e5e6e9}
+  #reelViewport .reel-continuous-set{gap:8px;padding-right:8px}
+  #reelViewport .reel-continuous-set .reel-card{width:calc((var(--reel-width,100vw) - 16px)/3)}
   #longViewport .longform-continuous-set{gap:10px;padding-right:10px}
   #longViewport .longform-continuous-set .longform-card{width:calc((var(--longform-width,100vw) - 20px)/3)}
 }
@@ -839,12 +850,46 @@ body.pricing-open{overflow:hidden}
   const vslTrack = document.querySelector("#longViewport .longform-track");
   const showreelFrame = document.querySelector(".hero-reel");
   const visiblePreviews = new Set();
+  const previewQueue = new Set();
+  const loadingPreviews = new Set();
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let modalOpen = false;
+  let showreelVideo = null;
+  let showreelInView = false;
+  function syncShowreel() {
+    if (!showreelVideo) return;
+    if (showreelInView && !document.hidden && !modalOpen && !reduceMotion) showreelVideo.play().catch(() => {});
+    else showreelVideo.pause();
+  }
+  const showreelObserver = "IntersectionObserver" in window ? new IntersectionObserver(([entry]) => {
+    showreelInView = entry.isIntersecting;
+    syncShowreel();
+  }, {threshold:.1}) : null;
+  function startQueuedPreviews() {
+    if (modalOpen || document.hidden || reduceMotion) return;
+    for (const video of previewQueue) {
+      if (loadingPreviews.size >= 3) break;
+      previewQueue.delete(video);
+      if (!video.isConnected || !visiblePreviews.has(video)) continue;
+      loadingPreviews.add(video);
+      const timeout = setTimeout(release, 8000);
+      function release() {
+        if (!loadingPreviews.delete(video)) return;
+        clearTimeout(timeout);
+        startQueuedPreviews();
+      }
+      video.addEventListener("loadeddata", release, {once:true});
+      video.addEventListener("error", release, {once:true});
+      video.src = video.dataset.src;
+      video.play().catch(() => {});
+    }
+  }
   function playPreview(video) {
     if (modalOpen || document.hidden || reduceMotion) return;
-    if (!video.src) video.src = video.dataset.src;
-    video.play().catch(() => {});
+    if (!video.src) {
+      previewQueue.add(video);
+      startQueuedPreviews();
+    } else if (video.paused) video.play().catch(() => {});
   }
   const previewObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
     entries.forEach(entry => {
@@ -854,12 +899,14 @@ body.pricing-open{overflow:hidden}
         playPreview(video);
       } else {
         visiblePreviews.delete(video);
+        previewQueue.delete(video);
         video.pause();
       }
     });
   }, {threshold:.12,rootMargin:"100px"}) : null;
   document.addEventListener("visibilitychange", () => {
     visiblePreviews.forEach(video => document.hidden ? video.pause() : playPreview(video));
+    syncShowreel();
   });
   const dialog = document.createElement("dialog");
   dialog.className = "media-dialog";
@@ -881,6 +928,7 @@ body.pricing-open{overflow:hidden}
     modalOpen = false;
     document.body.classList.remove("media-open");
     visiblePreviews.forEach(playPreview);
+    syncShowreel();
   });
   let activeVideoSize = {width:16,height:9};
   function sizeVideoPreview(width,height) {
@@ -984,6 +1032,7 @@ body.pricing-open{overflow:hidden}
       video.addEventListener("error", () => {
         previewObserver?.unobserve(video);
         visiblePreviews.delete(video);
+        previewQueue.delete(video);
         video.remove();
       }, {once:true});
       const showFrame = () => {
@@ -992,6 +1041,9 @@ body.pricing-open{overflow:hidden}
       };
       video.addEventListener("loadeddata", showFrame, {once:true});
       video.addEventListener("playing", showFrame, {once:true});
+      video.addEventListener("timeupdate", () => {
+        if (video.duration > 8 && video.currentTime > 6) video.currentTime = .2;
+      });
       art.append(video);
       if (previewObserver) previewObserver.observe(video);
       else {visiblePreviews.add(video);playPreview(video)}
@@ -1026,6 +1078,7 @@ body.pricing-open{overflow:hidden}
     modalOpen = true;
     document.body.classList.add("media-open");
     visiblePreviews.forEach(video => video.pause());
+    syncShowreel();
     dialog.showModal();
   }
 
@@ -1095,10 +1148,6 @@ body.pricing-open{overflow:hidden}
   function prepareMarquee(viewport, track) {
     viewport.classList.add("marquee-viewport");
     track.classList.add("continuous-track");
-    viewport.addEventListener("touchstart", () => viewport.classList.add("is-touching"), {passive:true});
-    const resume = () => setTimeout(() => viewport.classList.remove("is-touching"), 1200);
-    viewport.addEventListener("touchend", resume, {passive:true});
-    viewport.addEventListener("touchcancel", resume, {passive:true});
   }
 
   function updateMarqueeSizes() {
@@ -1161,6 +1210,8 @@ body.pricing-open{overflow:hidden}
   function renderShowreel(item) {
     const node = player(item?.url);
     if (!node) return;
+    if (showreelVideo && showreelObserver) showreelObserver.unobserve(showreelVideo);
+    showreelVideo = node instanceof HTMLVideoElement ? node : null;
     if (node instanceof HTMLVideoElement) {
       if (item.url === "https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/showreel/SHowreel-RxQLzZdFTm87wiJWwmRjVhPxvsT0tL.mp4") node.poster = "/thumbnails/showreel.jpg";
       node.muted = true;
@@ -1171,7 +1222,10 @@ body.pricing-open{overflow:hidden}
     }
     showreelFrame.replaceChildren(node);
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
-    if (node instanceof HTMLVideoElement) node.play().catch(() => {});
+    if (showreelVideo) {
+      if (showreelObserver) showreelObserver.observe(showreelVideo);
+      else {showreelInView = true;syncShowreel()}
+    }
   }
 
   function updateEmail(value) {
