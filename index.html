@@ -444,7 +444,7 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 .media-trigger span{z-index:1}
 .media-trigger:focus-visible{outline:3px solid #2937d6;outline-offset:3px}
 .media-empty{grid-column:1/-1;color:#62656d;font-size:16px}
-.media-dialog{position:relative;width:min(96vw,1100px);max-width:none;max-height:none;margin:auto;padding:0;overflow:visible;border:0;border-radius:16px;background:transparent;color:#fff;box-shadow:none}
+.media-dialog{position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(96vw,1100px);max-width:none;max-height:none;margin:0;padding:0;overflow:visible;border:0;border-radius:16px;background:transparent;color:#fff;box-shadow:none}
 .media-dialog::backdrop{background:rgba(0,0,0,.85)}
 .media-dialog[open]{display:block}
 .media-dialog > button{position:absolute;z-index:2;top:12px;right:12px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(15,16,20,.78);color:#fff;font-size:27px;line-height:1;cursor:pointer}
@@ -852,6 +852,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   const visiblePreviews = new Set();
   const previewQueue = new Set();
   const loadingPreviews = new Set();
+  const loadReleases = new WeakMap();
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let modalOpen = false;
   let showreelVideo = null;
@@ -876,10 +877,14 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       function release() {
         if (!loadingPreviews.delete(video)) return;
         clearTimeout(timeout);
+        video.removeEventListener("loadeddata", release);
+        video.removeEventListener("error", release);
+        loadReleases.delete(video);
         startQueuedPreviews();
       }
-      video.addEventListener("loadeddata", release, {once:true});
-      video.addEventListener("error", release, {once:true});
+      loadReleases.set(video, release);
+      video.addEventListener("loadeddata", release);
+      video.addEventListener("error", release);
       video.src = video.dataset.src;
       video.play().catch(() => {});
     }
@@ -891,6 +896,17 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       startQueuedPreviews();
     } else if (video.paused) video.play().catch(() => {});
   }
+  function unloadPreview(video) {
+    previewQueue.delete(video);
+    loadReleases.get(video)?.();
+    video.pause();
+    if (!video.hasAttribute("src")) return;
+    video.removeAttribute("src");
+    video.load();
+    video.classList.remove("preview-ready");
+    const art = video.parentElement;
+    if (art && !art.querySelector("img.preview-ready")) art.classList.remove("has-preview");
+  }
   const previewObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
     entries.forEach(entry => {
       const video = entry.target;
@@ -899,11 +915,10 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
         playPreview(video);
       } else {
         visiblePreviews.delete(video);
-        previewQueue.delete(video);
-        video.pause();
+        unloadPreview(video);
       }
     });
-  }, {threshold:.12,rootMargin:"100px"}) : null;
+  }, {threshold:0,rootMargin:"160px"}) : null;
   document.addEventListener("visibilitychange", () => {
     visiblePreviews.forEach(video => document.hidden ? video.pause() : playPreview(video));
     syncShowreel();
@@ -1030,20 +1045,23 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       video.setAttribute("aria-hidden", "true");
       video.tabIndex = -1;
       video.addEventListener("error", () => {
-        previewObserver?.unobserve(video);
-        visiblePreviews.delete(video);
-        previewQueue.delete(video);
-        video.remove();
-      }, {once:true});
+        if (!video.hasAttribute("src")) return;
+        const attempts = Number(video.dataset.failures || 0) + 1;
+        video.dataset.failures = String(attempts);
+        unloadPreview(video);
+        if (attempts <= 2) setTimeout(() => {
+          if (visiblePreviews.has(video)) playPreview(video);
+        }, attempts * 1500);
+      });
       const showFrame = () => {
         video.classList.add("preview-ready");
         art.classList.add("has-preview");
       };
-      video.addEventListener("loadeddata", showFrame, {once:true});
-      video.addEventListener("playing", showFrame, {once:true});
-      video.addEventListener("timeupdate", () => {
-        if (video.duration > 8 && video.currentTime > 6) video.currentTime = .2;
+      video.addEventListener("loadeddata", () => {
+        video.dataset.failures = "0";
+        showFrame();
       });
+      video.addEventListener("playing", showFrame, {once:true});
       art.append(video);
       if (previewObserver) previewObserver.observe(video);
       else {visiblePreviews.add(video);playPreview(video)}
@@ -1216,9 +1234,9 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       if (item.url === "https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/showreel/SHowreel-RxQLzZdFTm87wiJWwmRjVhPxvsT0tL.mp4") node.poster = "/thumbnails/showreel.jpg";
       node.muted = true;
       node.defaultMuted = true;
-      node.autoplay = true;
+      node.autoplay = false;
       node.loop = true;
-      node.preload = "auto";
+      node.preload = "none";
     }
     showreelFrame.replaceChildren(node);
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
