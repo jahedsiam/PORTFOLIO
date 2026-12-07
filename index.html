@@ -621,6 +621,36 @@ body.pricing-open{overflow:hidden}
   .process .step{gap:8px;padding:16px 0}
 }
 </style>
+<style id="continuous-video-preview">
+@keyframes drift-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+.continuous-track{display:flex!important;gap:0!important;width:max-content!important;will-change:transform}
+.marquee-viewport.is-ready .continuous-track{animation:drift-right var(--drift-duration,90s) linear infinite}
+.marquee-viewport:focus-within .continuous-track,.marquee-viewport.is-touching .continuous-track,body.media-open .continuous-track,body.pricing-open .continuous-track{animation-play-state:paused}
+.marquee-viewport{scroll-snap-type:none!important;scrollbar-width:none}
+.marquee-viewport::-webkit-scrollbar{display:none}
+#projectGrid.project-grid{display:block;overflow-x:auto}
+#projectGrid .project-continuous-set{display:grid;flex:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:34px 20px;width:var(--project-width,100vw);padding-right:20px}
+#projectGrid .project-continuous-set[data-copy][hidden]{display:none!important}
+#projectGrid .project-continuous-set .project{min-width:0;scroll-snap-align:none}
+#projectGrid .project-continuous-set .project-art{aspect-ratio:16/9}
+#projectGrid .project-continuous-set .project-info{padding-top:14px}
+#reelViewport .reel-track.continuous-track,#longViewport .longform-track.continuous-track{display:flex;width:max-content;gap:0}
+#reelViewport .reel-continuous-set{display:flex;flex:none;gap:18px;width:max-content;padding-right:18px}
+#reelViewport .reel-continuous-set .reel-card{flex:none;width:calc((var(--reel-width,100vw) - 54px)/4);scroll-snap-align:none}
+#longViewport .longform-continuous-set{display:flex;flex:none;gap:20px;width:max-content;padding-right:20px}
+#longViewport .longform-continuous-set .longform-card{flex:none;width:calc((var(--longform-width,920px) - 20px)/2);scroll-snap-align:none}
+@media(max-width:640px){
+  #projectGrid.project-grid{display:block;overflow-x:auto}
+  #projectGrid .project-continuous-set{display:flex;gap:8px;width:max-content;padding-right:8px}
+  #projectGrid .project-continuous-set .project{flex:none;width:calc((var(--project-width,100vw) - 16px)/3)}
+  #projectGrid .project-continuous-set .project-info{padding-top:5px}
+  #reelViewport .reel-continuous-set{gap:7px;padding-right:7px}
+  #reelViewport .reel-continuous-set .reel-card{width:calc((var(--reel-width,100vw) - 14px)/3)}
+  #longViewport .longform-continuous-set{gap:10px;padding-right:10px}
+  #longViewport .longform-continuous-set .longform-card{width:calc((var(--longform-width,100vw) - 20px)/3)}
+}
+@media(prefers-reduced-motion:reduce){.marquee-viewport.is-ready .continuous-track{animation:none}}
+</style>
 </head>
 <body>
 <header class="shell topbar">
@@ -755,43 +785,21 @@ body.pricing-open{overflow:hidden}
    buttons.forEach(function(b){b.classList.toggle("active",b.dataset.filter===key)});
    empty.hidden=true;
    grid.scrollLeft=0;
+   grid.classList.toggle("is-filtered",key!=="all");
+   var repeat=grid.querySelector(".project-continuous-set[data-copy]");
+   if(repeat)repeat.hidden=key!=="all";
    if(key==="reels"){grid.hidden=true;reels.hidden=false;vsl.hidden=true;return}
    if(key==="explainer"){grid.hidden=true;reels.hidden=true;vsl.hidden=false;return}
    reels.hidden=key!=="all";vsl.hidden=true;grid.hidden=false;
    var visible=0;
-   grid.querySelectorAll(".project").forEach(function(card){
+   var first=grid.querySelector(".project-continuous-set:not([data-copy])")||grid;
+   first.querySelectorAll(".project").forEach(function(card){
      card.hidden=key!=="all"&&card.dataset.category!==key;
      if(!card.hidden)visible++;
    });
    if(key!=="all" && visible===0){grid.hidden=true;empty.hidden=false}
  }
- buttons.forEach(function(button){button.addEventListener("click",function(){showFilter(button.dataset.filter)})});
- var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- function setupCarousel(rootId,viewportId){
-   var root=document.getElementById(rootId), viewport=document.getElementById(viewportId), timer=null;
-   function step(){var card=viewport.querySelector("article");var gap=parseFloat(getComputedStyle(viewport.firstElementChild).gap)||18;return (card?card.getBoundingClientRect().width:320)+gap}
-   function move(){
-     var max=viewport.scrollWidth-viewport.clientWidth;
-     if(viewport.scrollLeft>=max-4)viewport.scrollTo({left:0,behavior:"smooth"});
-     else viewport.scrollBy({left:step(),behavior:"smooth"});
-   }
-   function pause(){if(timer){clearInterval(timer);timer=null}}
-   function resume(){if(!reduced&&!timer)timer=setInterval(function(){if(!root.hidden)move()},3400)}
-   root.addEventListener("mouseenter",pause);root.addEventListener("mouseleave",resume);
-   viewport.addEventListener("touchstart",pause,{passive:true});viewport.addEventListener("touchend",resume,{passive:true});
-   viewport.addEventListener("focusin",pause);viewport.addEventListener("focusout",resume);
-   var dragging=false,startX=0,startLeft=0;
-   viewport.addEventListener("pointerdown",function(e){
-     if(e.pointerType!=="mouse"||e.button!==0)return;
-     dragging=true;startX=e.clientX;startLeft=viewport.scrollLeft;viewport.classList.add("dragging");viewport.setPointerCapture(e.pointerId);pause();
-   });
-   viewport.addEventListener("pointermove",function(e){if(dragging)viewport.scrollLeft=startLeft-(e.clientX-startX)});
-   function endDrag(){if(!dragging)return;dragging=false;viewport.classList.remove("dragging");resume()}
-   viewport.addEventListener("pointerup",endDrag);viewport.addEventListener("pointercancel",endDrag);
-   resume();
- }
- setupCarousel("reelShowcase","reelViewport");
- setupCarousel("longFormShowcase","longViewport");
+ buttons.forEach(function(button){button.addEventListener("click",function(){showFilter(button.dataset.filter);requestAnimationFrame(function(){window.updateVideoMarquees?.()})})});
 })();
 </script>
 <script>
@@ -830,6 +838,29 @@ body.pricing-open{overflow:hidden}
   const reelTrack = document.querySelector("#reelViewport .reel-track");
   const vslTrack = document.querySelector("#longViewport .longform-track");
   const showreelFrame = document.querySelector(".hero-reel");
+  const visiblePreviews = new Set();
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let modalOpen = false;
+  function playPreview(video) {
+    if (modalOpen || document.hidden || reduceMotion) return;
+    if (!video.src) video.src = video.dataset.src;
+    video.play().catch(() => {});
+  }
+  const previewObserver = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      const video = entry.target;
+      if (entry.isIntersecting) {
+        visiblePreviews.add(video);
+        playPreview(video);
+      } else {
+        visiblePreviews.delete(video);
+        video.pause();
+      }
+    });
+  }, {threshold:.12,rootMargin:"100px"}) : null;
+  document.addEventListener("visibilitychange", () => {
+    visiblePreviews.forEach(video => document.hidden ? video.pause() : playPreview(video));
+  });
   const dialog = document.createElement("dialog");
   dialog.className = "media-dialog";
   const closeButton = document.createElement("button");
@@ -847,6 +878,9 @@ body.pricing-open{overflow:hidden}
   });
   dialog.addEventListener("close", () => {
     stage.replaceChildren();
+    modalOpen = false;
+    document.body.classList.remove("media-open");
+    visiblePreviews.forEach(playPreview);
   });
   let activeVideoSize = {width:16,height:9};
   function sizeVideoPreview(width,height) {
@@ -940,35 +974,27 @@ body.pricing-open{overflow:hidden}
       video.muted = true;
       video.defaultMuted = true;
       video.playsInline = true;
-      video.preload = "metadata";
+      video.autoplay = true;
+      video.loop = true;
+      video.preload = "none";
+      video.disablePictureInPicture = true;
+      video.dataset.src = media.src;
       video.setAttribute("aria-hidden", "true");
-      video.addEventListener("error", () => video.remove(), {once:true});
+      video.tabIndex = -1;
+      video.addEventListener("error", () => {
+        previewObserver?.unobserve(video);
+        visiblePreviews.delete(video);
+        video.remove();
+      }, {once:true});
       const showFrame = () => {
         video.classList.add("preview-ready");
         art.classList.add("has-preview");
       };
       video.addEventListener("loadeddata", showFrame, {once:true});
-      video.addEventListener("seeked", showFrame, {once:true});
-      video.addEventListener("loadedmetadata", () => {
-        if (Number.isFinite(video.duration) && video.duration > 0.2) {
-          video.currentTime = Math.min(1, video.duration * 0.3);
-        }
-      }, {once:true});
+      video.addEventListener("playing", showFrame, {once:true});
       art.append(video);
-      const startPreview = () => {
-        video.src = media.src;
-        video.load();
-      };
-      if ("IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(entries => {
-          if (!entries[0].isIntersecting) return;
-          observer.disconnect();
-          startPreview();
-        }, {rootMargin:"250px"});
-        observer.observe(art);
-      } else {
-        startPreview();
-      }
+      if (previewObserver) previewObserver.observe(video);
+      else {visiblePreviews.add(video);playPreview(video)}
     }
 
     if (thumbnail) {
@@ -981,13 +1007,11 @@ body.pricing-open{overflow:hidden}
       }, {once:true});
       image.addEventListener("error", () => {
         image.remove();
-        addVideoPreview();
       }, {once:true});
       art.append(image);
       image.src = thumbnail;
-    } else {
-      addVideoPreview();
     }
+    addVideoPreview();
   }
 
   function openVideo(item) {
@@ -999,6 +1023,9 @@ body.pricing-open{overflow:hidden}
       node.addEventListener("loadedmetadata", () => sizeVideoPreview(node.videoWidth,node.videoHeight), {once:true});
     }
     stage.replaceChildren(node);
+    modalOpen = true;
+    document.body.classList.add("media-open");
+    visiblePreviews.forEach(video => video.pause());
     dialog.showModal();
   }
 
@@ -1042,6 +1069,55 @@ body.pricing-open{overflow:hidden}
     target.replaceChildren(note);
   }
 
+  function projectPlaceholder() {
+    const placeholder = document.createElement("article");
+    placeholder.className = "project project-placeholder";
+    placeholder.innerHTML = '<div class="project-art"><span class="placeholder-mark" aria-hidden="true">+</span></div><div class="project-info"><div><h3>Coming soon</h3><p>Next video</p></div></div>';
+    return placeholder;
+  }
+
+  function continuousSet(items, kind, copy) {
+    const set = document.createElement("div");
+    set.className = (kind === "project" ? "project" : kind === "reels" ? "reel" : "longform") + "-continuous-set continuous-set";
+    if (copy) {
+      set.dataset.copy = "";
+      set.setAttribute("aria-hidden", "true");
+    }
+    items.forEach(({item,category}) => {
+      const element = card(item,kind,category);
+      if (copy) element.querySelector("button").tabIndex = -1;
+      set.append(element);
+    });
+    if (kind === "project" && items.length === 7) set.append(projectPlaceholder());
+    return set;
+  }
+
+  function prepareMarquee(viewport, track) {
+    viewport.classList.add("marquee-viewport");
+    track.classList.add("continuous-track");
+    viewport.addEventListener("touchstart", () => viewport.classList.add("is-touching"), {passive:true});
+    const resume = () => setTimeout(() => viewport.classList.remove("is-touching"), 1200);
+    viewport.addEventListener("touchend", resume, {passive:true});
+    viewport.addEventListener("touchcancel", resume, {passive:true});
+  }
+
+  function updateMarqueeSizes() {
+    [
+      [gallery,"--project-width"],
+      [document.getElementById("reelViewport"),"--reel-width"],
+      [document.getElementById("longViewport"),"--longform-width"]
+    ].forEach(([viewport,variable]) => {
+      const set = viewport.querySelector(".continuous-set");
+      if (!set || !viewport.clientWidth) return;
+      viewport.style.setProperty(variable, viewport.clientWidth + "px");
+      const distance = set.getBoundingClientRect().width;
+      viewport.style.setProperty("--drift-duration", Math.max(24,distance / 17) + "s");
+      viewport.classList.add("is-ready");
+    });
+  }
+  window.updateVideoMarquees = updateMarqueeSizes;
+  window.addEventListener("resize", updateMarqueeSizes);
+
   function renderVideos(items) {
     gallery.replaceChildren();
     reelTrack.replaceChildren();
@@ -1052,25 +1128,34 @@ body.pricing-open{overflow:hidden}
       emptyMessage(vslTrack, "Video sales letters will appear here soon.");
       return;
     }
+    const projects = [], reels = [], vsls = [];
     items.forEach(item => {
       if (!item || !videoAddress(item.url)) return;
       const category = group(item);
-      if (category === "reels") reelTrack.append(card(item, "reels", category));
+      if (category === "reels") reels.push({item,category});
       else {
-        gallery.append(card(item, "project", category));
-        if (category === "explainer") vslTrack.append(card(item, "vsl", category));
+        projects.push({item,category});
+        if (category === "explainer") vsls.push({item,category});
       }
     });
-    if (gallery.children.length === 7) {
-      const placeholder = document.createElement("article");
-      placeholder.className = "project project-placeholder";
-      placeholder.innerHTML = '<div class="project-art"><span class="placeholder-mark" aria-hidden="true">+</span></div><div class="project-info"><div><h3>Coming soon</h3><p>Next video</p></div></div>';
-      gallery.append(placeholder);
-    }
-    if (!gallery.children.length) emptyMessage(gallery, "No films in this category yet.");
-    if (!reelTrack.children.length) emptyMessage(reelTrack, "Reels will appear here soon.");
-    if (!vslTrack.children.length) emptyMessage(vslTrack, "Video sales letters will appear here soon.");
-    vslTrack.classList.toggle("single", vslTrack.querySelectorAll(".longform-card").length === 1);
+    if (projects.length) {
+      const track = document.createElement("div");
+      track.append(continuousSet(projects,"project",false),continuousSet(projects,"project",true));
+      gallery.append(track);
+      prepareMarquee(gallery,track);
+    } else emptyMessage(gallery,"No films in this category yet.");
+    if (reels.length) {
+      reelTrack.append(continuousSet(reels,"reels",false),continuousSet(reels,"reels",true));
+      prepareMarquee(document.getElementById("reelViewport"),reelTrack);
+    } else emptyMessage(reelTrack,"Reels will appear here soon.");
+    if (vsls.length > 1) {
+      vslTrack.append(continuousSet(vsls,"vsl",false),continuousSet(vsls,"vsl",true));
+      prepareMarquee(document.getElementById("longViewport"),vslTrack);
+    } else if (vsls.length === 1) {
+      vslTrack.append(card(vsls[0].item,"vsl",vsls[0].category));
+    } else emptyMessage(vslTrack,"Video sales letters will appear here soon.");
+    vslTrack.classList.toggle("single",vsls.length === 1);
+    requestAnimationFrame(updateMarqueeSizes);
   }
 
   function renderShowreel(item) {
@@ -1078,13 +1163,15 @@ body.pricing-open{overflow:hidden}
     if (!node) return;
     if (node instanceof HTMLVideoElement) {
       if (item.url === "https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/showreel/SHowreel-RxQLzZdFTm87wiJWwmRjVhPxvsT0tL.mp4") node.poster = "/thumbnails/showreel.jpg";
+      node.muted = true;
+      node.defaultMuted = true;
+      node.autoplay = true;
+      node.loop = true;
       node.preload = "auto";
-      node.addEventListener("loadedmetadata", () => {
-        if (Number.isFinite(node.duration) && node.duration > 1) node.currentTime = 1;
-      }, {once:true});
     }
     showreelFrame.replaceChildren(node);
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
+    if (node instanceof HTMLVideoElement) node.play().catch(() => {});
   }
 
   function updateEmail(value) {
