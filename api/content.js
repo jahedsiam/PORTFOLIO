@@ -32,7 +32,7 @@ function clean(c) {
   });
   const st = c.settings || {};
   out.settings = {
-    email: s(st.email, 200), aboutPhoto: s(st.aboutPhoto, 2000),
+    email: s(st.email, 200), aboutPhoto: s(st.aboutPhoto, 2000), aboutPortrait: s(st.aboutPortrait, 2000),
     socials: pick(st.socials, { youtube: 500, instagram: 500, linkedin: 500, x: 500 }),
   };
 

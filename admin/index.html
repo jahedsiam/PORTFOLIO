@@ -161,8 +161,8 @@ main{max-width:1040px;margin:0 auto;padding:22px 16px 100px}
       <div class="card"><h2>About — text</h2><div id="aboutHead"></div></div>
       <div class="card"><h2>About paragraphs</h2><div id="aboutBodyList"></div><button class="btn ghost sm" id="abAdd">+ Add paragraph</button></div>
       <div class="card"><h2>Stats</h2><div id="statsList"></div><button class="btn ghost sm" id="stAdd">+ Add stat</button></div>
-      <div class="card"><h2>About photo</h2><p class="sub">Your portrait in the About section.</p><div id="photoPrev" style="margin-bottom:10px"></div>
-        <div class="drop" id="phDrop">Drop a photo (jpg / png / webp) or <b>click to browse</b><input type="file" id="phIn" accept="image/jpeg,image/png,image/webp" hidden></div>
+      <div class="card"><h2>About Me portrait</h2><p class="sub">Upload a transparent PNG for the About Me page. Leave it empty to show no image.</p><div id="photoPrev" style="margin-bottom:10px"></div>
+        <div class="drop" id="phDrop">Drop a transparent PNG or <b>click to browse</b><input type="file" id="phIn" accept="image/png,.png" hidden></div>
         <div id="phUp"></div><div style="margin-top:12px"><button class="btn ghost sm danger" id="phClear">Remove photo</button></div>
       </div>
     </section>
@@ -205,7 +205,7 @@ const DEFAULTS = {
     { title: "Qubit Feature Demo", category: "Product Videos", url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ", orient: "landscape" },
   ],
   showreel: null,
-  settings: { email: "hello@jahedulsahin.com", aboutPhoto: "", socials: { youtube: "", instagram: "", linkedin: "", x: "" } },
+  settings: { email: "hello@jahedulsahin.com", aboutPhoto: "", aboutPortrait: "", socials: { youtube: "", instagram: "", linkedin: "", x: "" } },
   brand: { dot: "S", name: "Sahin", cta: "Let's talk", full: "Jahedul Islam Sahin", copyright: "© 2026 Jahedul Islam Sahin — Video Editor" },
   hero: { badge: "Available for new projects", title: "Videos that make people {stop scrolling.}", sub: "I'm Jahedul Islam Sahin — a video editor crafting product videos, short-form reels, and ad creatives that turn attention into action.", btnPrimary: "▶ Watch showreel", btnGhost: "See the work" },
   services: { eyebrow: "What I do", heading: "Every video, built to convert.", sub: "From the first hook to the final frame — editing that keeps people watching and moves them to act.", items: [
@@ -261,7 +261,7 @@ function mergeContent(c){
   c=c||{};
   const sv=Array.isArray(c.videos)?c.videos:[]; d.videos=(sv.length?sv:d.videos).map((v)=>Object.assign({id:uid()},v));
   d.showreel=c.showreel||null;
-  if(c.settings){ d.settings.email=c.settings.email||d.settings.email; d.settings.aboutPhoto=c.settings.aboutPhoto||""; d.settings.socials=Object.assign(d.settings.socials, c.settings.socials||{}); }
+  if(c.settings){ d.settings.email=c.settings.email||d.settings.email; d.settings.aboutPhoto=c.settings.aboutPhoto||""; d.settings.aboutPortrait=c.settings.aboutPortrait||""; d.settings.socials=Object.assign(d.settings.socials, c.settings.socials||{}); }
   ["brand","hero","services","work","about","process","trust","reviews","contact"].forEach((k)=>{ if(c[k]) mergeText(d[k], c[k]); });
   return d;
 }
@@ -460,7 +460,7 @@ function renderContact(){ renderSpec("contactForm", data.contact, [{k:"eyebrow",
   host.appendChild(field("X (Twitter) link", st.socials, "x"));
   renderSpec("brandForm", data.brand, [{k:"name",label:"Logo name (nav)"},{k:"dot",label:"Logo badge letter"},{k:"cta",label:"Nav button label"},{k:"full",label:"Footer full name"},{k:"copyright",label:"Footer copyright line"}]); }
 
-function renderPhoto(){ $("#photoPrev").innerHTML = data.settings.aboutPhoto ? '<img src="'+data.settings.aboutPhoto+'" style="max-width:160px;border-radius:12px">' : '<span class="up">No photo set.</span>'; }
+function renderPhoto(){ const host=$("#photoPrev"); host.replaceChildren(); if(data.settings.aboutPortrait){ const img=document.createElement("img"); img.src=data.settings.aboutPortrait; img.alt="Current About Me portrait"; img.style.cssText="max-width:160px;max-height:200px;object-fit:contain;border-radius:12px"; host.appendChild(img); } else { const empty=document.createElement("span"); empty.className="up"; empty.textContent="No portrait set — the image area stays empty."; host.appendChild(empty); } }
 
 /* brands pill editor */
 function renderBrands(){ const host=$("#brandsList"); host.innerHTML=""; data.trust.brands.forEach((b,i)=>{
@@ -478,10 +478,10 @@ $("#rvAdd").addEventListener("click",()=>{ data.reviews.items.push({quote:"",nam
 
 /* photo upload */
 bindDrop("phDrop","phIn",(files)=>phUpload(files[0]));
-async function phUpload(f){ if(!f) return; const row=progressRow($("#phUp"),f.name+" — uploading…");
-  try{ data.settings.aboutPhoto=await uploadFile(f,"images",row.bar); row.label.textContent="Done ✓"; renderPhoto(); await save(true); setTimeout(()=>row.el.remove(),3000); }
+async function phUpload(f){ if(!f) return; if(f.type!=="image/png"){ toast("Please choose a PNG image.",4000); return; } const row=progressRow($("#phUp"),f.name+" — uploading…");
+  try{ data.settings.aboutPortrait=await uploadFile(f,"images",row.bar); row.label.textContent="Done ✓"; renderPhoto(); await save(true); setTimeout(()=>row.el.remove(),3000); }
   catch(e){ row.label.textContent="Failed: "+e.message; row.label.style.color="var(--red)"; } }
-$("#phClear").addEventListener("click",()=>{ data.settings.aboutPhoto=""; renderPhoto(); setDirty(true); });
+$("#phClear").addEventListener("click",()=>{ data.settings.aboutPortrait=""; renderPhoto(); setDirty(true); });
 
 function renderAll(){ renderVideos(); renderShowreel(); renderHero(); renderServices(); renderAbout(); renderProcess(); renderReviews(); renderContact(); }
 </script>

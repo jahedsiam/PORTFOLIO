@@ -434,6 +434,8 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 
 <style id="live-media">
 .hero-reel > iframe,.hero-reel > video{position:absolute;inset:0;z-index:2;width:100%;height:100%;border:0;object-fit:contain;background:#111}
+.hero-reel .showreel-open{position:absolute;z-index:3;left:50%;top:50%;display:grid;place-items:center;width:72px;height:72px;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:rgba(10,12,18,.46);color:#fff;font-size:24px;cursor:pointer;transform:translate(-50%,-50%)}
+.hero-reel .showreel-open:hover,.hero-reel .showreel-open:focus-visible{background:rgba(10,12,18,.82)}
 .media-trigger{display:grid;place-items:center;width:100%;border:0;cursor:pointer;text-align:inherit}
 .media-trigger img,.media-trigger video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .media-trigger img{opacity:0;transition:opacity .2s ease}
@@ -623,20 +625,26 @@ body.pricing-open{overflow:hidden}
 </style>
 <style id="continuous-video-preview">
 @keyframes drift-left{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes drift-right{from{transform:translateX(-50%)}to{transform:translateX(0)}}
 .continuous-track{display:flex!important;gap:0!important;width:max-content!important;will-change:transform}
 .marquee-viewport.is-ready .continuous-track{animation:drift-left var(--drift-duration,90s) linear infinite}
+.marquee-viewport.project-row--reverse.is-ready .continuous-track{animation-name:drift-right}
 body.media-open .continuous-track,body.pricing-open .continuous-track{animation-play-state:paused}
-.marquee-viewport{scroll-snap-type:none!important;scrollbar-width:none}
+.marquee-viewport{scroll-snap-type:none!important;scrollbar-width:none;--edge-fade:4%;-webkit-mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.25) 1%,rgba(0,0,0,.6) 2.2%,rgba(0,0,0,.85) 3.2%,#000 var(--edge-fade),#000 calc(100% - var(--edge-fade)),rgba(0,0,0,.85) 96.8%,rgba(0,0,0,.6) 97.8%,rgba(0,0,0,.25) 99%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.25) 1%,rgba(0,0,0,.6) 2.2%,rgba(0,0,0,.85) 3.2%,#000 var(--edge-fade),#000 calc(100% - var(--edge-fade)),rgba(0,0,0,.85) 96.8%,rgba(0,0,0,.6) 97.8%,rgba(0,0,0,.25) 99%,transparent 100%)}
 .marquee-viewport::-webkit-scrollbar{display:none}
-#projectGrid.project-grid{display:block;overflow-x:auto}
-#projectGrid .project-continuous-set{display:grid;flex:none;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,auto);gap:34px 20px;width:var(--project-width,100vw);padding-right:20px}
+#projectGrid.project-grid{display:block;width:88%;margin-inline:auto;overflow-x:auto}
+#projectGrid .project-row{overflow:hidden}
+#projectGrid .project-row+.project-row{margin-top:34px}
+#projectGrid .project-continuous-set{display:flex;flex:none;gap:20px;width:max-content;padding-right:20px}
+#projectGrid .project-continuous-set .project{flex:none;width:calc((var(--project-width,100vw) - 80px)/4)}
 #projectGrid .project-continuous-set[data-copy][hidden]{display:none!important}
 #projectGrid .project-continuous-set .project{min-width:0;scroll-snap-align:none}
 #projectGrid .project-continuous-set .project-art{aspect-ratio:16/9}
 #projectGrid .project-continuous-set .project-info{padding-top:14px}
 #reelViewport .reel-track.continuous-track,#longViewport .longform-track.continuous-track{display:flex;width:max-content;gap:0}
-#reelViewport .reel-continuous-set{display:flex;flex:none;gap:18px;width:max-content;padding-right:18px}
-#reelViewport .reel-continuous-set .reel-card{flex:none;width:calc((var(--reel-width,100vw) - 54px)/4);scroll-snap-align:none}
+#reelViewport.reel-viewport{width:88%;margin-inline:auto}
+#reelViewport .reel-continuous-set{display:flex;flex:none;gap:20px;width:max-content;padding-right:20px}
+#reelViewport .reel-continuous-set .reel-card{flex:none;width:calc((var(--reel-width,100vw) - 80px)/4);scroll-snap-align:none}
 #longViewport .longform-continuous-set{display:flex;flex:none;gap:20px;width:max-content;padding-right:20px}
 #longViewport .longform-continuous-set .longform-card{flex:none;width:calc((var(--longform-width,920px) - 20px)/2);scroll-snap-align:none}
 @media(min-width:641px){
@@ -649,27 +657,37 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   #reelViewport .reel-card p{letter-spacing:.08em}
 }
 @media(max-width:640px){
-  #projectGrid.project-grid{display:block;overflow-x:auto}
-  #projectGrid .project-continuous-set{display:flex;gap:8px;width:max-content;padding-right:8px}
-  #projectGrid .project-continuous-set .project{flex:none;width:calc((var(--project-width,100vw) - 16px)/3)}
+  .marquee-viewport{--edge-fade:4%}
+  #projectGrid.project-grid{display:block;width:100%;overflow-x:auto}
+  #projectGrid .project-row+.project-row{margin-top:16px}
+  #projectGrid .project-continuous-set{gap:8px;padding-right:8px}
+  #projectGrid .project-continuous-set .project{width:calc((var(--project-width,100vw) - 24px)/3)}
   #projectGrid .project-continuous-set .project-info{padding-top:5px}
   #reelShowcase.reel-showcase{margin-top:18px;border-top:0;position:relative}
   #reelShowcase.reel-showcase::before{content:"";position:absolute;top:0;left:10px;right:10px;height:1px;background:#e5e6e9}
   #reelViewport .reel-continuous-set{gap:8px;padding-right:8px}
   #reelViewport .reel-continuous-set .reel-card{width:calc((var(--reel-width,100vw) - 16px)/3)}
+  #reelViewport.reel-viewport{width:100%}
   #longViewport .longform-continuous-set{gap:10px;padding-right:10px}
   #longViewport .longform-continuous-set .longform-card{width:calc((var(--longform-width,100vw) - 20px)/3)}
 }
 @media(prefers-reduced-motion:reduce){.marquee-viewport.is-ready .continuous-track{animation:none}}
 </style>
+<style id="about-page-navigation">
+.about-teaser{display:flex;align-items:center;justify-content:space-between;gap:32px;padding-block:clamp(48px,6vw,84px);border-top:1px solid #e5e6e9}
+.about-teaser h2{max-width:760px;margin:10px 0 14px;font-size:clamp(32px,4.5vw,62px);font-weight:500;line-height:1.04;letter-spacing:-.055em}
+.about-teaser p:not(.section-label){max-width:60ch;margin:0;color:#555860;font-size:clamp(14px,1.4vw,17px)}
+.about-teaser .btn{flex:none;border-radius:100px;white-space:nowrap}
+@media(max-width:700px){.about-teaser{display:block}.about-teaser .btn{margin-top:24px}.topbar{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.topbar .brand{grid-area:1/1}.header-cta{grid-area:1/2}.header-links{grid-area:2/1/3/3;justify-content:center;flex-wrap:wrap;gap:clamp(14px,5vw,32px)}.header-links a{font-size:12px;min-height:34px}}
+@media(max-width:500px){.topbar{grid-template-columns:minmax(0,1fr) auto}.topbar .brand{font-size:clamp(10px,2.8vw,13px)}.header-links{grid-area:2/1/3/3;gap:clamp(14px,4vw,26px)}.header-links a{font-size:11px}.header-cta{grid-area:1/2}}
+</style>
 </head>
 <body>
 <header class="shell topbar">
-  <a class="brand" href="#top">Sahin<small>Video editor</small></a>
+  <a class="brand" href="about.html" aria-label="About Jahedul Islam Sahin">Jahedul Islam Sahin<small>Video editor</small></a>
   <nav class="header-links" aria-label="Main navigation">
-    <a href="#services">Services</a>
-    <a href="#benefits">Benefits</a>
     <a href="#work">Projects</a>
+    <a href="about.html">About</a>
   </nav>
   <a class="btn primary header-cta" href="#pricing">Start a project ↗</a>
 </header>
@@ -690,7 +708,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   <section class="shell work" id="work">
   <div class="section-head"><div><p class="section-label">Selected work</p><h2 class="section-heading">A few ways a story can move.</h2></div><p>Browse films, social edits, reels, ads, and video sales letters.</p></div>
   <div class="filters" role="group" aria-label="Filter projects">
-    <button class="filter active" data-filter="all">All work</button><button class="filter" data-filter="product">Product films</button><button class="filter" data-filter="social">Social edits</button><button class="filter" data-filter="reels">Reels</button><button class="filter" data-filter="ads">Ads</button><button class="filter" data-filter="explainer">VSL</button>
+    <button class="filter active" data-filter="all">All work</button><button class="filter" data-filter="product">SaaS</button><button class="filter" data-filter="social">Social edits</button><button class="filter" data-filter="reels">Reels</button><button class="filter" data-filter="ads">Ads</button><button class="filter" data-filter="explainer">VSL</button>
   </div>
   <div class="project-grid" id="projectGrid" tabindex="0" aria-label="Project videos; scroll sideways to see more">
     <article class="project" data-category="product"><div class="project-art" style="--art:#d8c7b0"><small>Product film</small><span>Form / Function</span></div><div class="project-info"><div><h3>Product film</h3><p>Story-led product edit</p></div></div></article>
@@ -731,6 +749,10 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   </div></div></section>
   <section class="benefits shell" id="benefits"><div class="section-head"><div><p class="section-label">Benefits</p><h2 class="section-heading">Everything the edit needs.</h2></div><p>Thoughtful finishing keeps each video clear, consistent, and ready for the platform it’s made for.</p></div><div class="benefit-grid"><article><h3>Platform-ready cuts</h3><p>Versions shaped for vertical, square, and widescreen formats.</p></article><article><h3>Polished details</h3><p>Captions, sound, color, and motion graphics brought together in one edit.</p></article><article><h3>One clear workflow</h3><p>Share your brief, review the cut, and keep revisions organized.</p>
 <a class="workflow-link" href="#process">See the editing process <span aria-hidden="true">↓</span></a></article></div></section>
+  <section class="shell about-teaser" id="about" aria-labelledby="about-teaser-title">
+    <div><p class="section-label">About me</p><h2 id="about-teaser-title">The person behind the edit.</h2><p>I work with creators and brands to turn footage into clear, engaging stories. Get to know how I approach each project.</p></div>
+    <a class="btn secondary" href="about.html">More about me ↗</a>
+  </section>
   <section class="shell process" id="process"><div class="process-intro"><div><p class="section-label">Process</p><h2 class="section-heading">A thoughtful cut, step by step.</h2></div><p>Clear checkpoints keep the work moving from brief to delivery, with room for feedback along the way.</p></div>
     <div class="steps"><article class="step"><h3>Understand the brief</h3><p>We align on audience, platform, goals, references, and delivery needs.</p></article><article class="step"><h3>Shape the story</h3><p>I organize the footage, find the strongest moments, and build the first cut.</p></article><article class="step"><h3>Polish & deliver</h3><p>We refine pacing, sound, color, captions, and final platform formats.</p></article></div>
   </section>
@@ -797,16 +819,18 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
    empty.hidden=true;
    grid.scrollLeft=0;
    grid.classList.toggle("is-filtered",key!=="all");
-   var repeat=grid.querySelector(".project-continuous-set[data-copy]");
-   if(repeat)repeat.hidden=key!=="all";
+   grid.querySelectorAll(".project-continuous-set[data-copy]").forEach(function(repeat){repeat.hidden=key!=="all"});
+   grid.querySelectorAll(".project-row").forEach(function(row){row.classList.toggle("is-ready",key==="all")});
    if(key==="reels"){grid.hidden=true;reels.hidden=false;vsl.hidden=true;return}
    if(key==="explainer"){grid.hidden=true;reels.hidden=true;vsl.hidden=false;return}
    reels.hidden=key!=="all";vsl.hidden=true;grid.hidden=false;
    var visible=0;
-   var first=grid.querySelector(".project-continuous-set:not([data-copy])")||grid;
-   first.querySelectorAll(".project").forEach(function(card){
+   grid.querySelectorAll(".project-continuous-set:not([data-copy]) .project").forEach(function(card){
      card.hidden=key!=="all"&&card.dataset.category!==key;
      if(!card.hidden)visible++;
+   });
+   grid.querySelectorAll(".project-row").forEach(function(row){
+     row.hidden=key!=="all"&&!row.querySelector(".project-continuous-set:not([data-copy]) .project:not([hidden])");
    });
    if(key!=="all" && visible===0){grid.hidden=true;empty.hidden=false}
  }
@@ -904,10 +928,11 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       startQueuedPreviews();
     } else if (video.paused) video.play().catch(() => {});
   }
-  function unloadPreview(video) {
+  function unloadPreview(video, reset = false) {
     previewQueue.delete(video);
     loadReleases.get(video)?.();
     video.pause();
+    if (!reset) return;
     if (!video.hasAttribute("src")) return;
     video.removeAttribute("src");
     video.load();
@@ -929,7 +954,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       }
     });
     startQueuedPreviews();
-  }, {threshold:0,rootMargin:"160px"}) : null;
+  }, {threshold:0,rootMargin:"24px"}) : null;
   document.addEventListener("visibilitychange", () => {
     visiblePreviews.forEach(video => document.hidden ? video.pause() : playPreview(video));
     syncShowreel();
@@ -1038,14 +1063,8 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       video.controls = true;
       video.playsInline = true;
       video.autoplay = true;
-      video.loop = true;
-      video.preload = "auto";
-      video.addEventListener("ended", () => {
-        if (dialog.open && stage.contains(video)) {
-          video.currentTime = 0;
-          video.play().catch(() => {});
-        }
-      });
+      video.loop = false;
+      video.preload = "metadata";
       return video;
     }
     const link = document.createElement("a");
@@ -1060,7 +1079,8 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 
   function preview(item, art) {
     const media = mediaType(item.url);
-    const uploadedPoster = savedPosters.get(String(item.id)) === String(item.url) ? "https://jahed-sahin.vercel.app/thumbnails/" + item.id + ".jpg" : null;
+    const uploadedPoster = savedPosters.get(String(item.id)) === String(item.url) ? "/thumbnails/" + item.id + ".jpg" : null;
+    const previewSrc = uploadedPoster ? "/previews/" + encodeURIComponent(String(item.id)) + ".mp4" : null;
     const thumbnail = (typeof item.thumb === "string" && videoAddress(item.thumb)?.href) || uploadedPoster ||
       (media?.kind === "youtube" ? "https://img.youtube.com/vi/" + media.id + "/hqdefault.jpg" : null);
     const label = document.createElement("span");
@@ -1068,7 +1088,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     art.append(label);
 
     function addVideoPreview() {
-      if (media?.kind !== "video") return;
+      if (media?.kind !== "video" || !previewSrc) return;
       const video = document.createElement("video");
       video.muted = true;
       video.defaultMuted = true;
@@ -1077,7 +1097,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       video.loop = true;
       video.preload = "none";
       video.disablePictureInPicture = true;
-      video.dataset.src = media.src;
+      video.dataset.src = previewSrc;
       video.setAttribute("aria-hidden", "true");
       video.tabIndex = -1;
       video.addEventListener("error", () => {
@@ -1085,7 +1105,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
         if (!video.hasAttribute("src")) return;
         const attempts = Number(video.dataset.failures || 0) + 1;
         video.dataset.failures = String(attempts);
-        unloadPreview(video);
+        unloadPreview(video, true);
         if (attempts <= 2) setTimeout(() => {
           if (visiblePreviews.has(video)) playPreview(video);
         }, attempts * 1500);
@@ -1127,7 +1147,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       art.append(image);
       image.src = thumbnail;
     }
-    addVideoPreview();
+    // Still images are used while the video source is unavailable.
   }
 
   function openVideo(item, art) {
@@ -1217,13 +1237,21 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       set.dataset.copy = "";
       set.setAttribute("aria-hidden", "true");
     }
-    items.forEach(({item,category}) => {
+    items.forEach(({item,category,loopCopy}) => {
       const element = card(item,kind,category);
-      if (copy) element.querySelector("button").tabIndex = -1;
+      if (copy || loopCopy) {
+        element.setAttribute("aria-hidden", "true");
+        element.querySelector("button").tabIndex = -1;
+      }
       set.append(element);
     });
-    if (kind === "project" && items.length === 7) set.append(projectPlaceholder());
     return set;
+  }
+
+  function fillLoop(items) {
+    const filled = items.slice();
+    for (let index = 0; filled.length < 4; index++) filled.push({...items[index % items.length],loopCopy:true});
+    return filled;
   }
 
   function prepareMarquee(viewport, track) {
@@ -1233,16 +1261,23 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 
   function updateMarqueeSizes() {
     [
-      [gallery,"--project-width"],
+      ...[...gallery.querySelectorAll(".project-row")].map(row => [row,"--project-width"]),
       [document.getElementById("reelViewport"),"--reel-width"],
       [document.getElementById("longViewport"),"--longform-width"]
     ].forEach(([viewport,variable]) => {
       const set = viewport.querySelector(".continuous-set");
       if (!set || !viewport.clientWidth) return;
-      viewport.style.setProperty(variable, viewport.clientWidth + "px");
+      let baseWidth = viewport.clientWidth;
+      if (viewport.classList.contains("project-row")) baseWidth = gallery.parentElement.clientWidth;
+      if (viewport.id === "reelViewport") {
+        const parent = viewport.parentElement;
+        const style = getComputedStyle(parent);
+        baseWidth = parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      }
+      viewport.style.setProperty(variable, baseWidth + "px");
       const distance = set.getBoundingClientRect().width;
       viewport.style.setProperty("--drift-duration", Math.max(24,distance / 12) + "s");
-      viewport.classList.add("is-ready");
+      if (!viewport.classList.contains("project-row") || !gallery.classList.contains("is-filtered")) viewport.classList.add("is-ready");
     });
   }
   window.updateVideoMarquees = updateMarqueeSizes;
@@ -1269,13 +1304,21 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       }
     });
     if (projects.length) {
-      const track = document.createElement("div");
-      track.append(continuousSet(projects,"project",false),continuousSet(projects,"project",true));
-      gallery.append(track);
-      prepareMarquee(gallery,track);
+      const midpoint = Math.ceil(projects.length / 2);
+      [projects.slice(0,midpoint),projects.slice(midpoint)].filter(rowItems => rowItems.length).forEach((rowItems,index) => {
+        const row = document.createElement("div");
+        row.className = "project-row" + (index === 1 ? " project-row--reverse" : "");
+        const track = document.createElement("div");
+        const loopItems = fillLoop(rowItems);
+        track.append(continuousSet(loopItems,"project",false),continuousSet(loopItems,"project",true));
+        row.append(track);
+        gallery.append(row);
+        prepareMarquee(row,track);
+      });
     } else emptyMessage(gallery,"No films in this category yet.");
     if (reels.length) {
-      reelTrack.append(continuousSet(reels,"reels",false),continuousSet(reels,"reels",true));
+      const loopItems = fillLoop(reels);
+      reelTrack.append(continuousSet(loopItems,"reels",false),continuousSet(loopItems,"reels",true));
       prepareMarquee(document.getElementById("reelViewport"),reelTrack);
     } else emptyMessage(reelTrack,"Reels will appear here soon.");
     if (vsls.length > 1) {
@@ -1294,7 +1337,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     if (showreelVideo && showreelObserver) showreelObserver.unobserve(showreelVideo);
     showreelVideo = node instanceof HTMLVideoElement ? node : null;
     if (node instanceof HTMLVideoElement) {
-      if (item.url === "https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/showreel/SHowreel-RxQLzZdFTm87wiJWwmRjVhPxvsT0tL.mp4") node.poster = "https://jahed-sahin.vercel.app/thumbnails/showreel.jpg";
+      if (item.url === "https://f5ldijmymlcvth0u.public.blob.vercel-storage.com/showreel/SHowreel-RxQLzZdFTm87wiJWwmRjVhPxvsT0tL.mp4") node.poster = "/thumbnails/showreel.jpg";
       node.muted = true;
       node.defaultMuted = true;
       node.autoplay = false;
@@ -1321,7 +1364,6 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   }
 
   async function readJSON(path) {
-    if (path === "/api/content") return JSON.parse(document.getElementById("preview-media-data").textContent);
     try {
       const response = await fetch(path, {cache:"no-store"});
       return response.ok ? await response.json() : null;
@@ -1334,13 +1376,14 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     const content = await readJSON("/api/content");
     const manifest = (!content?.videos?.length || !content?.showreel?.url)
       ? await readJSON("/videos.json") : null;
-    const items = content?.videos?.length ? content.videos : manifest?.videos || [];
+    const fallback = JSON.parse(document.getElementById("preview-media-data").textContent);
+    const items = content?.videos?.length ? content.videos : manifest?.videos?.length ? manifest.videos : fallback.videos;
     const showreel = content?.showreel?.url ? content.showreel
       : typeof manifest?.showreel === "string" ? {url:manifest.showreel,title:"Showreel"}
-      : manifest?.showreel;
+      : manifest?.showreel || fallback.showreel;
     renderVideos(items);
     renderShowreel(showreel);
-    updateEmail(content?.settings?.email);
+    updateEmail(content?.settings?.email || fallback.settings?.email);
   }
 
   loadMedia();
@@ -1404,3 +1447,4 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 </script>
 </body>
 </html>
+
