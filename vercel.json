@@ -30,8 +30,28 @@
       ]
     }
   ],
-  "alias": [
-    "jahed-siam.vercel.app",
-    "jahed-sahin.vercel.app"
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "jahed-siam.vercel.app"
+        }
+      ],
+      "destination": "https://jahedsahin.vercel.app/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "jahed-sahin.vercel.app"
+        }
+      ],
+      "destination": "https://jahedsahin.vercel.app/:path*",
+      "permanent": true
+    }
   ]
 }
