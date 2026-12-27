@@ -1166,7 +1166,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   }
 
   let api, heroYT, modalYT;
-  function attachYT(frame,hero=false) {
+  function attachYT(frame,hero=false,startWithAudio=false) {
     if (!frame.dataset.yt) return;
     const bar=document.createElement("div");
     bar.className="reel-tools"+(hero?" hero-tools":"");
@@ -1176,7 +1176,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       const b=document.createElement("button");
       b.type="button";b.setAttribute("aria-label",label);b.innerHTML=html;b.onclick=action;bar.append(b);return b;
     }
-    let p,ready=false,wantsSound=false;
+    let p,ready=false,wantsSound=startWithAudio;
     const sound=button("Tap for sound",speaker+"Tap for sound",()=>{
       wantsSound=!wantsSound;
       if(ready) applySound();
@@ -1203,7 +1203,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     api.then(()=>{
       if(!frame.isConnected)return;
       p=new YT.Player(frame,{events:{
-        onReady(){ready=true;applySound();if(!(hero&&(modalOpen||reduceMotion)))p.playVideo();else p.pauseVideo()},
+        onReady(){ready=true;applySound();if(!(hero&&(modalOpen||(reduceMotion&&!startWithAudio))))p.playVideo();else p.pauseVideo()},
         onStateChange(e){const playing=e.data===1;toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
       }});
     });
@@ -1392,7 +1392,23 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     requestAnimationFrame(updateMarqueeSizes);
   }
 
-  function renderShowreel(item) {
+  function renderShowreel(item, start=false) {
+    if (!start && mediaType(item?.url)?.id === "UtvYqc1GM7U") {
+      const poster = document.createElement("img");
+      poster.src = "/thumbnails/showreel.jpg";
+      poster.alt = "";
+      poster.fetchPriority = "high";
+      poster.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2";
+      const watch = document.createElement("button");
+      watch.type = "button";
+      watch.className = "showreel-open";
+      watch.setAttribute("aria-label","Play showreel");
+      watch.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg>';
+      watch.onclick = () => renderShowreel(item,true);
+      showreelFrame.setAttribute("aria-label","Showreel");
+      showreelFrame.replaceChildren(poster,watch);
+      return;
+    }
     const node = player(item?.url);
     if (!node) return;
     if (showreelVideo && showreelObserver) showreelObserver.unobserve(showreelVideo);
@@ -1405,8 +1421,13 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       node.loop = true;
       node.preload = "none";
     }
+    if (start && node.dataset.yt) {
+      const url = new URL(node.src);
+      url.searchParams.set("mute","0");
+      node.src = url.href;
+    }
     showreelFrame.replaceChildren(node);
-    heroYT=attachYT(node,true);
+    heroYT=attachYT(node,true,start);
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
     if (showreelVideo) {
       if (showreelObserver) showreelObserver.observe(showreelVideo);
