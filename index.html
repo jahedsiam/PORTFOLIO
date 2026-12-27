@@ -447,6 +447,13 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 .media-trigger:focus-visible{outline:3px solid #2937d6;outline-offset:3px}
 .media-empty{grid-column:1/-1;color:#62656d;font-size:16px}
 .media-dialog{position:fixed;inset:auto;top:50%;left:50%;transform:translate(-50%,-50%);width:min(96vw,1100px);max-width:none;max-height:none;margin:0;padding:0;overflow:visible;border:0;border-radius:16px;background:transparent;color:#fff;box-shadow:none}
+.portfolio-screen{position:absolute;inset:0;overflow:hidden;z-index:2;cursor:pointer;background:#000}
+.portfolio-screen>iframe[data-yt]{position:absolute;inset:-80px 0 auto;width:100%;height:calc(100% + 160px);border:0;pointer-events:none}
+.media-stage:fullscreen,.hero-reel:fullscreen{width:100vw!important;height:100vh!important;background:#000;border-radius:0}
+:fullscreen>.portfolio-screen{inset:0;margin:auto;aspect-ratio:var(--player-ratio);width:min(100vw,calc(100vh * (var(--player-ratio))));height:auto;max-height:100vh}
+:fullscreen>.reel-tools{position:absolute!important;inset:auto 0 16px!important;justify-content:center;margin:0!important;z-index:5}
+.reel-tools input[type=range]{width:clamp(48px,14vw,165px);min-width:0;accent-color:#5b76ff;cursor:pointer;margin:0 3px}
+@media(max-width:390px){.reel-tools input[type=range]{width:38px}.reel-tools button{min-width:32px;padding:0 6px}}
 .media-dialog::backdrop{background:rgba(12,15,19,.78);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
 .media-dialog[open]{top:calc(50% + 23px)}
 .media-dialog[open]>button{top:-50px;right:0;background:white;color:#17191d;width:39px;height:39px;font-size:24px}
@@ -1168,6 +1175,13 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   let api, heroYT, modalYT;
   function attachYT(frame,hero=false,startWithAudio=false) {
     if (!frame.dataset.yt) return;
+    const host=hero?showreelFrame:stage;
+    const viewport=document.createElement("div");
+    viewport.className="portfolio-screen";
+    viewport.style.setProperty("--player-ratio",hero?"16/9":stage.style.aspectRatio);
+    host.append(viewport);
+    viewport.append(frame);
+    frame.tabIndex=-1;
     const bar=document.createElement("div");
     bar.className="reel-tools"+(hero?" hero-tools":"");
     const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>';
@@ -1190,11 +1204,27 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     const play=icon("M6 3v18l15-9z"),pause=icon("M5 4h5v16H5zM14 4h5v16h-5z");
     const toggle=button("Play",play,()=>{if(ready)p.getPlayerState()===1?p.pauseVideo():p.playVideo()});
     button("Fullscreen",icon("M3 3h7v2H5v5H3zM14 3h7v7h-2V5h-5zM3 14h2v5h5v2H3zM19 14h2v7h-7v-2h5z"),()=>{
-      const el=hero?showreelFrame:stage;
+      if(document.fullscreenElement===host){document.exitFullscreen();return}
+      const el=host;
       if(el.requestFullscreen)el.requestFullscreen().catch(()=>{});
       else frame.webkitRequestFullscreen?.();
     });
-    if(hero)showreelFrame.after(bar);else dialog.append(bar);
+    const seek=document.createElement("input");
+    seek.type="range";seek.min="0";seek.max="1000";seek.value="0";
+    seek.setAttribute("aria-label","Video position");
+    seek.oninput=()=>{if(ready)p.seekTo(p.getDuration()*Number(seek.value)/1000,true)};
+    bar.append(seek);
+    const place=()=>{
+      if(document.fullscreenElement===host)host.append(bar);
+      else if(hero)showreelFrame.after(bar);else dialog.append(bar);
+    };
+    place();
+    document.addEventListener("fullscreenchange",place);
+    viewport.onclick=()=>toggle.click();
+    const ticker=setInterval(()=>{
+      if(ready && !document.hidden && p.getDuration()>0 && !seek.matches(":active"))
+        seek.value=String(Math.round(p.getCurrentTime()*1000/p.getDuration()));
+    },400);
     if(!api)api=new Promise(resolve=>{
       if(window.YT?.Player)return resolve();
       window.onYouTubeIframeAPIReady=()=>resolve();
@@ -1207,7 +1237,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
         onStateChange(e){const playing=e.data===1;toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
       }});
     });
-    return {stop(){if(ready)p.pauseVideo()},destroy(){bar.remove();p?.destroy()}};
+    return {stop(){if(ready)p.pauseVideo()},destroy(){clearInterval(ticker);document.removeEventListener("fullscreenchange",place);bar.remove();p?.destroy()}};
   }
   function openVideo(item, art) {
     const previewVideo = art?.querySelector("video");
