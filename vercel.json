@@ -32,6 +32,28 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "jahed-siam.vercel.app"
+        }
+      ],
+      "destination": "https://jahedsahin.vercel.app/",
+      "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "jahed-sahin.vercel.app"
+        }
+      ],
+      "destination": "https://jahedsahin.vercel.app/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [
         {
