@@ -856,7 +856,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
    reels.hidden=key!=="all";vsl.hidden=true;grid.hidden=false;
    var visible=0;
    grid.querySelectorAll(".project-continuous-set:not([data-copy]) .project").forEach(function(card){
-     card.hidden=key!=="all"&&card.dataset.category!==key;
+     card.hidden=key!=="all"&&(card.dataset.category!==key || card.hasAttribute("data-loop-copy"));
      if(!card.hidden)visible++;
    });
    grid.querySelectorAll(".project-row").forEach(function(row){
@@ -1341,6 +1341,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     }
     items.forEach(({item,category,loopCopy}) => {
       const element = card(item,kind,category);
+      if (loopCopy) element.dataset.loopCopy = "";
       if (copy || loopCopy) {
         element.setAttribute("aria-hidden", "true");
         element.querySelector("button").tabIndex = -1;
@@ -1352,7 +1353,11 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 
   function fillLoop(items) {
     const filled = items.slice();
-    for (let index = 0; filled.length < 4; index++) filled.push({...items[index % items.length],loopCopy:true});
+    // Repeat complete cycles so the last card never meets itself at the seam.
+    if (items.length < 2) return filled;
+    while (filled.length < 4) {
+      filled.push(...items.map(entry => ({...entry,loopCopy:true})));
+    }
     return filled;
   }
 
@@ -1406,7 +1411,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       }
     });
     if (projects.length) {
-      const midpoint = Math.ceil(projects.length / 2);
+      const midpoint = projects.length < 4 ? projects.length : Math.ceil(projects.length / 2);
       [projects.slice(0,midpoint),projects.slice(midpoint)].filter(rowItems => rowItems.length).forEach((rowItems,index) => {
         const row = document.createElement("div");
         row.className = "project-row" + (index === 1 ? " project-row--reverse" : "");
