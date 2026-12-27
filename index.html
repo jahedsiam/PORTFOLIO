@@ -1078,7 +1078,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 
   function preview(item, art) {
     const media = mediaType(item.url);
-    const uploadedPoster = savedPosters.get(String(item.id)) === String(item.url) ? "/thumbnails/" + item.id + ".jpg" : null;
+    const uploadedPoster = savedPosters.get(String(item.id)) === String(item.url) || (media?.kind === "youtube" && item.thumb === "/thumbnails/" + item.id + ".jpg") ? "/thumbnails/" + item.id + ".jpg" : null;
     const previewSrc = uploadedPoster ? "/previews/" + encodeURIComponent(String(item.id)) + ".mp4" : null;
     const thumbnail = (typeof item.thumb === "string" && videoAddress(item.thumb)?.href) || uploadedPoster ||
       (media?.kind === "youtube" ? "https://img.youtube.com/vi/" + media.id + "/hqdefault.jpg" : null);
@@ -1380,8 +1380,24 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     const showreel = content?.showreel?.url ? content.showreel
       : typeof manifest?.showreel === "string" ? {url:manifest.showreel,title:"Showreel"}
       : manifest?.showreel || fallback.showreel;
-    renderVideos(items);
-    renderShowreel(showreel);
+    const youtubeIds = {
+      "zjq0d2do": "LVrSLSFpZ4A",
+      "8p0jrteu": "tf4aZHGX8X0",
+      "rh08uy9g": "DcISKgP331o",
+      "howx3nmj": "bwErSOMXL8w",
+      "x6h3qnzc": "KQiFB8JtnDU",
+      "ovuy8f0o": "zechmFLH0Jc",
+      "lwyfzmtf": "8UHqKEbOtyI",
+      "xkiwhknt": "1OnQtY_mD3U"
+};
+    const portfolio = items.filter(item => !["4y98utwd","9uqeo0bc","r6xb41oz"].includes(item.id)).map(item => {
+      const id = youtubeIds[item.id];
+      return id && savedPosters.get(item.id) === item.url
+        ? {...item, url: "https://youtu.be/" + id, thumb: "/thumbnails/" + item.id + ".jpg"}
+        : item;
+    });
+    renderVideos(portfolio);
+    renderShowreel(showreel.url === fallback.showreel.url ? {...showreel, url:"https://youtu.be/UtvYqc1GM7U"} : showreel);
     updateEmail(content?.settings?.email || fallback.settings?.email);
   }
 
