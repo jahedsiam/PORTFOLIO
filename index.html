@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preload" as="image" href="/thumbnails/showreel.jpg" fetchpriority="high">
+<link rel="preconnect" href="https://www.youtube-nocookie.com">
 <title>Sahin — Video Editor</title>
 <meta name="description" content="Jahedul Islam Sahin — video editor for product films, social content, ads and explainers.">
 <style>
@@ -1501,15 +1503,9 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     }
   }
 
-  async function loadMedia() {
-    const content = await readJSON("/api/content");
-    const manifest = (!content?.videos?.length || !content?.showreel?.url)
-      ? await readJSON("/videos.json") : null;
-    const fallback = JSON.parse(document.getElementById("preview-media-data").textContent);
-    const items = content?.videos?.length ? content.videos : manifest?.videos?.length ? manifest.videos : fallback.videos;
-    const showreel = content?.showreel?.url ? content.showreel
-      : typeof manifest?.showreel === "string" ? {url:manifest.showreel,title:"Showreel"}
-      : manifest?.showreel || fallback.showreel;
+  const snapshot = JSON.parse(document.getElementById("preview-media-data").textContent);
+  let galleryKey, heroKey;
+  function paintMedia(items, showreel, email) {
     const youtubeIds = {
       "zjq0d2do": "LVrSLSFpZ4A",
       "8p0jrteu": "tf4aZHGX8X0",
@@ -1526,9 +1522,30 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
         ? {...item, url: "https://youtu.be/" + id, thumb: "/thumbnails/" + item.id + ".jpg"}
         : item;
     });
-    renderVideos(portfolio);
-    renderShowreel(showreel.url === fallback.showreel.url ? {...showreel, url:"https://youtu.be/UtvYqc1GM7U"} : showreel);
-    updateEmail(content?.settings?.email || fallback.settings?.email);
+    // Leave the scroll position and active player intact during background refresh.
+    const key = JSON.stringify(portfolio.map(v=>[v.id,v.title,v.category,v.orient,v.url,v.thumb]));
+    if (key !== galleryKey && !modalOpen) {
+      renderVideos(portfolio);
+      galleryKey = key;
+      const filter = document.querySelector('[data-filter][aria-pressed="true"]');
+      if (filter && filter.dataset.filter !== "all") filter.click();
+    }
+    if (heroKey !== showreel?.url && !heroYT && !showreelVideo && showreel?.url) {
+      renderShowreel(showreel.url === snapshot.showreel.url ? {...showreel,url:"https://youtu.be/UtvYqc1GM7U"} : showreel);
+      heroKey = showreel.url;
+    }
+    updateEmail(email || snapshot.settings?.email);
+  }
+  async function loadMedia() {
+    paintMedia(snapshot.videos, snapshot.showreel, snapshot.settings?.email);
+    const content = await readJSON("/api/content");
+    const manifest = (!content?.videos?.length || !content?.showreel?.url)
+      ? await readJSON("/videos.json") : null;
+    const items = content?.videos?.length ? content.videos : manifest?.videos?.length ? manifest.videos : snapshot.videos;
+    const showreel = content?.showreel?.url ? content.showreel
+      : typeof manifest?.showreel === "string" ? {url:manifest.showreel,title:"Showreel"}
+      : manifest?.showreel || snapshot.showreel;
+    paintMedia(items,showreel,content?.settings?.email);
   }
 
   loadMedia();
