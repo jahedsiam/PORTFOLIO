@@ -761,15 +761,15 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     <div class="actions hero-actions"><a class="btn primary" href="#work">Explore selected work ↓</a><a class="btn secondary" href="#contact">Start a conversation ↗</a></div>
   </section>
   <section class="shell work" id="work">
-  <div class="section-head"><div><p class="section-label">Selected work</p><h2 class="section-heading">A few ways a story can move.</h2></div><p>Browse films, social edits, reels, podcast trailers, and video sales letters.</p></div>
+  <div class="section-head"><div><p class="section-label">Selected work</p><h2 class="section-heading">A few ways a story can move.</h2></div><p>Browse SaaS videos, long-form edits, reels, and podcast trailers.</p></div>
   <div class="filters" role="group" aria-label="Filter projects">
-    <button class="filter active" data-filter="all">All work</button><button class="filter" data-filter="product">SaaS</button><button class="filter" data-filter="social">Social edits</button><button class="filter" data-filter="reels">Reels</button><button class="filter" data-filter="podcast">Podcast Trailer</button><button class="filter" data-filter="explainer">VSL</button>
+    <button class="filter active" data-filter="all">All work</button><button class="filter" data-filter="product">SaaS</button><button class="filter" data-filter="explainer">Long Form</button><button class="filter" data-filter="reels">Reels</button><button class="filter" data-filter="podcast">Podcast Trailer</button>
   </div>
   <div class="project-grid" id="projectGrid" tabindex="0" aria-label="Project videos; scroll sideways to see more">
     <article class="project" data-category="product"><div class="project-art" style="--art:#d8c7b0"><small>Product film</small><span>Form / Function</span></div><div class="project-info"><div><h3>Product film</h3><p>Story-led product edit</p></div></div></article>
     <article class="project" data-category="social"><div class="project-art" style="--art:#d8d8cc"><small>Social edit</small><span>Cut to rhythm</span></div><div class="project-info"><div><h3>Short-form content</h3><p>Reels · Shorts · TikTok</p></div></div></article>
     <article class="project" data-category="podcast"><div class="project-art" style="--art:#d7c9c2"><small>Podcast Trailer</small><span>A first listen</span></div><div class="project-info"><div><h3>Podcast Trailer</h3><p>Podcast highlights</p></div></div></article>
-    <article class="project" data-category="explainer"><div class="project-art" style="--art:#c8d0ca"><small>VSL</small><span>Make the offer clear</span></div><div class="project-info"><div><h3>Video sales letter</h3><p>Clear, persuasive storytelling</p></div></div></article>
+    <article class="project" data-category="explainer"><div class="project-art" style="--art:#c8d0ca"><small>Long Form</small><span>Make the offer clear</span></div><div class="project-info"><div><h3>Video sales letter</h3><p>Clear, persuasive storytelling</p></div></div></article>
   </div>
   <p class="filter-empty" id="filterEmpty" hidden>No videos in this category yet. Explore the other work above.</p>
   <div class="reel-showcase" id="reelShowcase" aria-label="Reels carousel">
@@ -783,15 +783,15 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       </div>
     </div>
   </div>
-  <div class="longform-showcase" id="longFormShowcase" aria-label="VSL video carousel" hidden>
-    <div class="carousel-heading"><div><p class="section-label">VSL</p><h3>Sales stories that convert.</h3></div><p>Video sales letters shaped around a clear message and a strong story.</p></div>
+  <div class="longform-showcase" id="longFormShowcase" aria-label="Long Form video carousel" hidden>
+    <div class="carousel-heading"><div><p class="section-label">Long Form</p><h3>Stories that hold your attention.</h3></div><p>Long-form edits with clear explanations and a steady pace.</p></div>
     
-    <div class="longform-viewport" id="longViewport" tabindex="0" aria-label="Automatically scrolling VSL video projects">
+    <div class="longform-viewport" id="longViewport" tabindex="0" aria-label="Automatically scrolling Long Form video projects">
       <div class="longform-track">
-        <article class="longform-card"><div class="longform-art"><span>Creator VSL</span><small>VSL EDIT</small></div><h3>Creator VSL</h3><p>Story-led sales video</p></article>
-        <article class="longform-card"><div class="longform-art"><span>A clear offer</span><small>VSL EDIT</small></div><h3>A clear offer</h3><p>Product video sales letter</p></article>
-        <article class="longform-card"><div class="longform-art"><span>Built for buyers</span><small>VSL EDIT</small></div><h3>Built for buyers</h3><p>Brand-led sales story</p></article>
-        <article class="longform-card"><div class="longform-art"><span>The big idea</span><small>VSL EDIT</small></div><h3>The big idea</h3><p>Conversion-focused storytelling</p></article>
+        <article class="longform-card"><div class="longform-art"><span>Creator VSL</span><small>LONG FORM</small></div><h3>Creator VSL</h3><p>Story-led sales video</p></article>
+        <article class="longform-card"><div class="longform-art"><span>A clear offer</span><small>LONG FORM</small></div><h3>A clear offer</h3><p>Product video sales letter</p></article>
+        <article class="longform-card"><div class="longform-art"><span>Built for buyers</span><small>LONG FORM</small></div><h3>Built for buyers</h3><p>Brand-led sales story</p></article>
+        <article class="longform-card"><div class="longform-art"><span>The big idea</span><small>LONG FORM</small></div><h3>The big idea</h3><p>Conversion-focused storytelling</p></article>
       </div>
     </div>
   </div>
@@ -1334,7 +1334,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     const title = document.createElement("h3");
     title.textContent = item.title || "Video";
     const detail = document.createElement("p");
-    detail.textContent = item.category || (category === "reels" ? "Reel" : "Video");
+    detail.textContent = category === "explainer" ? "Long Form" : item.category || (category === "reels" ? "Reel" : "Video");
     const text = document.createElement("div");
     text.append(title, detail);
     info.append(text);
@@ -1421,7 +1421,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     if (!items.length) {
       emptyMessage(gallery, "Projects will appear here soon.");
       emptyMessage(reelTrack, "Reels will appear here soon.");
-      emptyMessage(vslTrack, "Video sales letters will appear here soon.");
+      emptyMessage(vslTrack, "Long-form videos will appear here soon.");
       return;
     }
     const projects = [], reels = [], vsls = [];
@@ -1457,7 +1457,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       prepareMarquee(document.getElementById("longViewport"),vslTrack);
     } else if (vsls.length === 1) {
       vslTrack.append(card(vsls[0].item,"vsl",vsls[0].category));
-    } else emptyMessage(vslTrack,"Video sales letters will appear here soon.");
+    } else emptyMessage(vslTrack,"Long-form videos will appear here soon.");
     vslTrack.classList.toggle("single",vsls.length === 1);
     requestAnimationFrame(updateMarqueeSizes);
   }
