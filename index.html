@@ -737,17 +737,10 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 #projectGrid.is-filtered .project-info h3{flex:1;overflow-wrap:anywhere}
 </style>
 <style>
-#projectGrid .project .project-info h3,
-#reelViewport .reel-card .media-info h3,
-#longFormShowcase .longform-card .media-info h3 {
- font-size:clamp(12px,1.45vw,16px);line-height:1.28;letter-spacing:-.015em;
- font-weight:500;overflow-wrap:anywhere;text-wrap:balance;margin:0;
-}
-#projectGrid .project .project-info p {font-size:clamp(8px,.9vw,10px)}
-#projectGrid .project-continuous-set .project-info {padding-top:9px}
+#projectGrid .project-continuous-set .project-info,
 #reelViewport .media-info,#longFormShowcase .media-info{padding-top:9px}
-@media(max-width:600px){
- #projectGrid .project .project-info h3,#reelViewport .reel-card .media-info h3,#longFormShowcase .longform-card .media-info h3{font-size:11px}
+#projectGrid .project-info p,#reelViewport .media-info p,#longFormShowcase .media-info p{
+ margin:0;font-size:clamp(9px,1vw,11px);line-height:1.35;letter-spacing:.08em;color:var(--muted)
 }
 </style>
 </head>
@@ -1155,7 +1148,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     const thumbnail = (typeof item.thumb === "string" && videoAddress(item.thumb)?.href) || uploadedPoster ||
       (media?.kind === "youtube" ? "https://img.youtube.com/vi/" + media.id + "/hqdefault.jpg" : null);
     const label = document.createElement("span");
-    label.textContent = item.title || "Watch video";
+    label.textContent = "Play";
     art.append(label);
 
     function addVideoPreview() {
@@ -1345,12 +1338,10 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     art.addEventListener("click", () => openVideo(item, art));
     const info = document.createElement("div");
     info.className = kind === "project" ? "project-info" : "media-info";
-    const title = document.createElement("h3");
-    title.textContent = item.title || "Video";
     const detail = document.createElement("p");
-    detail.textContent = category === "explainer" ? "Long Form" : item.category || (category === "reels" ? "Reel" : "Video");
+    detail.textContent = ({product:"SaaS",explainer:"Long Form",podcast:"Podcast Trailer",reels:"Reels"})[category] || item.category || "Video";
     const text = document.createElement("div");
-    text.append(title, detail);
+    text.append(detail);
     info.append(text);
     article.append(art, info);
     return article;
