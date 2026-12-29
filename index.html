@@ -1204,6 +1204,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       const wide = media?.kind === "youtube" && !item.thumb && item.orient === "landscape";
       const sources = wide ? [thumbnail.replace("/hqdefault.jpg", "/maxresdefault.jpg"),
         thumbnail.replace("/hqdefault.jpg", "/mqdefault.jpg"), thumbnail] : [thumbnail];
+      if (wide && ["qSy3foxaX_Y","dio3F1NzURY","d9D8VnBQ05I"].includes(media.id)) sources.unshift("/thumbnails/" + media.id + ".png");
       let sourceIndex = 0;
       function fallbackPoster() {
         if (++sourceIndex < sources.length) image.src = sources[sourceIndex];
