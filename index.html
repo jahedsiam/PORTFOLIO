@@ -682,7 +682,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 #reelViewport .reel-continuous-set{display:flex;flex:none;gap:20px;width:max-content;padding-right:20px}
 #reelViewport .reel-continuous-set .reel-card{flex:none;width:calc((var(--reel-width,100vw) - 80px)/4);scroll-snap-align:none}
 #longViewport .longform-continuous-set{display:flex;flex:none;gap:20px;width:max-content;padding-right:20px}
-#longViewport .longform-continuous-set .longform-card{flex:none;width:calc((var(--longform-width,920px) - 20px)/2);scroll-snap-align:none}
+#longViewport .longform-continuous-set .longform-card{flex:none;width:calc((var(--longform-width,100vw) - 80px)/4);scroll-snap-align:none}
 @media(min-width:641px){
   #work.shell{width:calc(100% - clamp(36px,8vw,160px));max-width:none}
   #reelShowcase.reel-showcase{margin-top:28px;padding-top:24px;border-top:0;position:relative}
@@ -703,8 +703,8 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   #reelViewport .reel-continuous-set{gap:8px;padding-right:8px}
   #reelViewport .reel-continuous-set .reel-card{width:calc((var(--reel-width,100vw) - 16px)/3)}
   #reelViewport.reel-viewport{width:100%}
-  #longViewport .longform-continuous-set{gap:10px;padding-right:10px}
-  #longViewport .longform-continuous-set .longform-card{width:calc((var(--longform-width,100vw) - 20px)/3)}
+  #longViewport .longform-continuous-set{gap:8px;padding-right:8px}
+  #longViewport .longform-continuous-set .longform-card{width:calc((var(--longform-width,100vw) - 24px)/3)}
 }
 @media(prefers-reduced-motion:reduce){.marquee-viewport.is-ready .continuous-track{animation:none}}
 </style>
