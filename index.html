@@ -483,7 +483,14 @@ footer{background:#111216;color:#c2c3c9;border-color:#35363d}
 .reel-tools input::-moz-range-thumb{width:10px;height:10px;background:#2875ff;border:0;border-radius:50%;opacity:0}
 .reel-tools input:is(:hover,:focus-visible,:active)::-webkit-slider-thumb{opacity:1}
 .reel-tools input:is(:hover,:focus-visible,:active)::-moz-range-thumb{opacity:1}
-.hero-reel .showreel-open{border:none}
+.hero-reel .showreel-open{border:none;width:70px;height:70px;transition:background .2s,scale .2s}
+.hero-reel .showreel-open::after{content:"";position:absolute;inset:-100vmax}
+.hero-reel .showreel-open:is(:hover,:focus-visible){background:#263bdc;outline:2px solid white}
+.hero-reel{width:min(92vw,1440px);left:50%;aspect-ratio:2/1;border-radius:6px;transform-origin:top center;transform:translateX(-50%) scale(var(--intro-scale,.70));margin-bottom:var(--reel-gap,0px)}
+.hero-reel .hero-tools{display:none}
+.hero-reel .portfolio-screen{pointer-events:none}
+@media(max-width:700px){.hero-reel{aspect-ratio:16/9}.hero-reel .showreel-open{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.hero-reel{transform:translateX(-50%)}}
 @media(max-width:540px){.reel-tools{padding:16px 4px 2px;gap:0}.reel-tools svg{width:19px;height:19px}}
 .media-dialog > button{position:absolute;z-index:2;top:12px;right:12px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid rgba(255,255,255,.85);border-radius:50%;background:rgba(15,16,20,.78);color:#fff;font-size:27px;line-height:1;cursor:pointer}
 .media-dialog > button:focus-visible{outline:3px solid #90b9ff;outline-offset:3px}
@@ -1050,6 +1057,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     modalYT?.destroy();modalYT=null;
     stage.replaceChildren();
     modalOpen = false;
+    heroYT?.resume();
     document.body.classList.remove("media-open");
     visiblePreviews.forEach(playPreview);
     syncShowreel();
@@ -1293,7 +1301,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
         onStateChange(e){const playing=e.data===1;toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
       }});
     });
-    return {stop(){if(ready)p.pauseVideo()},destroy(){clearInterval(ticker);bar.remove();p?.destroy()}};
+    return {resume(){if(ready && !reduceMotion){p.mute();p.playVideo()}},stop(){if(ready)p.pauseVideo()},destroy(){clearInterval(ticker);bar.remove();p?.destroy()}};
   }
   function openVideo(item, art) {
     const previewVideo = art?.querySelector("video");
@@ -1322,11 +1330,16 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       node.addEventListener("loadedmetadata", () => sizeVideoPreview(node.videoWidth,node.videoHeight), {once:true});
     }
     heroYT?.stop();
-    stage.replaceChildren(node);
+    if (art === showreelFrame && node.dataset.yt) {
+      const url=new URL(node.src);
+      url.searchParams.set("mute","0");
+      node.src=url.href;
+      stage.replaceChildren();
+    } else stage.replaceChildren(node);
     visiblePreviews.forEach(video => video.pause());
     syncShowreel();
     dialog.showModal();
-    modalYT=attachYT(node);
+    modalYT=attachYT(node,false,art===showreelFrame);
     if (node instanceof HTMLVideoElement) node.play().catch(() => {});
   }
 
@@ -1499,6 +1512,24 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     requestAnimationFrame(updateMarqueeSizes);
   }
 
+  let scalePending=false;
+  function scaleReel(){
+    scalePending=false;
+    if(reduceMotion)return;
+    const top=showreelFrame.getBoundingClientRect().top+window.scrollY;
+    const progress=Math.min(1,Math.max(0,window.scrollY/Math.max(1,top)));
+    const scale=1-(innerWidth <= 700 ? .10 : .30)*(1-progress);
+    const height=showreelFrame.offsetHeight;
+    showreelFrame.style.setProperty("--intro-scale",scale);
+    showreelFrame.style.setProperty("--reel-gap",(scale-1)*height+"px");
+  }
+  function scheduleScale(){
+    if(!scalePending){scalePending=true;requestAnimationFrame(scaleReel)}
+  }
+  window.addEventListener("scroll",scheduleScale,{passive:true});
+  window.addEventListener("resize",scheduleScale);
+  scaleReel();
+
   function renderShowreel(item, start=false, preview=false) {
     if (!start && !preview && mediaType(item?.url)?.id === "UtvYqc1GM7U") {
       const poster = showreelFrame.querySelector("img") || document.createElement("img");
@@ -1511,7 +1542,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       watch.className = "showreel-open";
       watch.setAttribute("aria-label","Play Jahed Sahin’s Video Editing Showreel");
       watch.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg>';
-      watch.onclick = () => renderShowreel(item,true);
+      watch.onclick = () => openVideo(item,showreelFrame);
       showreelFrame.setAttribute("aria-label","Showreel");
       showreelFrame.replaceChildren(poster,watch);
       if (!reduceMotion) {
@@ -1548,9 +1579,11 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       url.searchParams.set("mute","0");
       node.src = url.href;
     }
+    const previewButton = showreelFrame.querySelector(".showreel-open");
     if (node.dataset.yt) showreelFrame.replaceChildren();
     else showreelFrame.replaceChildren(node);
     heroYT=attachYT(node,true,start);
+    if (preview && previewButton) showreelFrame.append(previewButton);
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
     if (showreelVideo) {
       if (showreelObserver) showreelObserver.observe(showreelVideo);
