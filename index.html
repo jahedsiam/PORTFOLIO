@@ -1346,16 +1346,16 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       node.addEventListener("loadedmetadata", () => sizeVideoPreview(node.videoWidth,node.videoHeight), {once:true});
     }
     heroYT?.stop();
-    if (art === showreelFrame && node.dataset.yt) {
+    if (node.dataset.yt) {
       const url=new URL(node.src);
-      url.searchParams.set("mute","1");
+      url.searchParams.set("mute","0");
       node.src=url.href;
       stage.replaceChildren();
     } else stage.replaceChildren(node);
     visiblePreviews.forEach(video => video.pause());
     syncShowreel();
     dialog.showModal();
-    modalYT=attachYT(node);
+    modalYT=attachYT(node,false,true);
     if (node instanceof HTMLVideoElement) node.play().catch(() => {});
   }
 
