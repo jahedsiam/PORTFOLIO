@@ -1272,7 +1272,9 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     seek.oninput=()=>{paint();if(ready)p.seekTo(p.getDuration()*Number(seek.value)/1000,true)};
     bar.replaceChildren(toggle,seek,sound,full);
     host.append(bar);
-    viewport.onclick=()=>toggle.click();
+    let previewing = hero && !startWithAudio;
+    sound.addEventListener("click",()=>{previewing=false});
+    viewport.onclick=()=>previewing ? sound.click() : toggle.click();
     const ticker=setInterval(()=>{
       if(ready && !document.hidden && p.getDuration()>0 && !seek.matches(":active")){
         seek.value=String(Math.round(p.getCurrentTime()*1000/p.getDuration()));
@@ -1497,8 +1499,8 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     requestAnimationFrame(updateMarqueeSizes);
   }
 
-  function renderShowreel(item, start=false) {
-    if (!start && mediaType(item?.url)?.id === "UtvYqc1GM7U") {
+  function renderShowreel(item, start=false, preview=false) {
+    if (!start && !preview && mediaType(item?.url)?.id === "UtvYqc1GM7U") {
       const poster = showreelFrame.querySelector("img") || document.createElement("img");
       if (!poster.hasAttribute("src")) poster.src = "/thumbnails/showreel.jpg";
       poster.alt = "";
@@ -1512,6 +1514,21 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       watch.onclick = () => renderShowreel(item,true);
       showreelFrame.setAttribute("aria-label","Showreel");
       showreelFrame.replaceChildren(poster,watch);
+      if (!reduceMotion) {
+        const begin = () => {
+          if (watch.isConnected && !modalOpen && !document.hidden) renderShowreel(item,false,true);
+        };
+        if ("IntersectionObserver" in window) {
+          const observer = new IntersectionObserver(([entry]) => {
+            if (!watch.isConnected) return observer.disconnect();
+            if (entry.isIntersecting && !document.hidden && !modalOpen) {
+              observer.disconnect();
+              begin();
+            }
+          });
+          observer.observe(showreelFrame);
+        } else begin();
+      }
       return;
     }
     const node = player(item?.url);
@@ -1531,7 +1548,8 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       url.searchParams.set("mute","0");
       node.src = url.href;
     }
-    showreelFrame.replaceChildren(node);
+    if (node.dataset.yt) showreelFrame.replaceChildren();
+    else showreelFrame.replaceChildren(node);
     heroYT=attachYT(node,true,start);
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
     if (showreelVideo) {
