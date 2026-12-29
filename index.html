@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://www.youtube.com">
 <link rel="preconnect" href="https://i.ytimg.com">
 <script>
-if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+if (!navigator.connection?.saveData && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const yt = document.createElement("script");
   yt.src="https://www.youtube.com/iframe_api";
   yt.id="reel-api";
@@ -1247,7 +1247,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   }
 
   let api, heroYT, modalYT;
-  function attachYT(frame,hero=false,startWithAudio=false) {
+  function attachYT(frame,hero=false,startWithAudio=false,waiting=false) {
     if (!frame.dataset.yt) return;
     let host=hero?showreelFrame:stage, expanded=false, priorPause=false;
     const viewport=document.createElement("div");
@@ -1315,7 +1315,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     sound.addEventListener("click",()=>{previewing=false});
     viewport.onclick=()=>previewing ? sound.click() : toggle.click();
     const ticker=setInterval(()=>{
-      if(ready && !document.hidden && p.getDuration()>0 && !seek.matches(":active")){
+      if(!waiting && ready && !document.hidden && p.getDuration()>0 && !seek.matches(":active")){
         seek.value=String(Math.round(p.getCurrentTime()*1000/p.getDuration()));
         paint();
       }
@@ -1330,11 +1330,17 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       if(!frame.isConnected)return;
       p=new YT.Player(frame,{events:{
         onApiChange:clearPreviewCaptions,
-        onReady(){ready=true;clearPreviewCaptions();applySound();if(!pausedByUser && !(hero&&(modalOpen||(reduceMotion&&!startWithAudio))))p.playVideo();else p.pauseVideo()},
-        onStateChange(e){const playing=e.data===1;if(playing){viewport.style.opacity="1";clearPreviewCaptions()}toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
+        onReady(){ready=true;if(waiting)return;clearPreviewCaptions();applySound();if(!pausedByUser && !(hero&&(modalOpen||(reduceMotion&&!startWithAudio))))p.playVideo();else p.pauseVideo()},
+        onStateChange(e){const playing=e.data===1;if(playing){viewport.style.opacity="1";host.querySelector(".startup-image")?.remove();clearPreviewCaptions()}toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
       }});
     });
     return {
+      activate(){
+        waiting=false;
+        viewport.style.setProperty("--player-ratio",stage.style.aspectRatio);
+        wantsSound=true;
+        if(ready)applySound();
+      },
       expand(){
         if(!ready || !stage.moveBefore || !hero || expanded)return false;
         stage.moveBefore(viewport,null);
@@ -1364,7 +1370,33 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       },
       resume(){if(ready){wantsSound=false;applySound();if(!pausedByUser && !reduceMotion)p.playVideo()}},stop(){if(ready)p.pauseVideo()},destroy(){clearInterval(ticker);bar.remove();p?.destroy()}};
   }
+  // Prepare one non-playing embed only when a visitor targets its card.
+  let prepared=null, intentTimer, expiryTimer;
+  function releasePrepared(){
+    clearTimeout(intentTimer);
+    clearTimeout(expiryTimer);
+    if(!prepared)return;
+    prepared.controls.destroy();
+    prepared=null;
+    stage.replaceChildren();
+  }
+  function prepareCard(item){
+    if(modalOpen || dialog.open || document.hidden || navigator.connection?.saveData) return;
+    if(mediaType(item.url)?.kind!=="youtube" || prepared?.url===item.url)return;
+    releasePrepared();
+    const frame=player(item.url);
+    const url=new URL(frame.src);
+    url.searchParams.set("autoplay","0");
+    frame.src=url.href;
+    prepared={url:item.url,controls:attachYT(frame,false,false,true)};
+    expiryTimer=setTimeout(releasePrepared,20000);
+  }
   function openVideo(item, art) {
+    clearTimeout(intentTimer);
+    clearTimeout(expiryTimer);
+    const warmed=prepared?.url===item.url ? prepared.controls : null;
+    if(warmed)prepared=null;
+    else releasePrepared();
     if(art===showreelFrame && heroYT?.expand()){
       modalOpen=true;
       document.body.classList.add("media-open");
@@ -1400,16 +1432,27 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       node.addEventListener("loadedmetadata", () => sizeVideoPreview(node.videoWidth,node.videoHeight), {once:true});
     }
     heroYT?.stop();
-    if (node.dataset.yt) {
+    if (!warmed && node.dataset.yt) {
       const url=new URL(node.src);
       url.searchParams.set("mute","0");
       node.src=url.href;
       stage.replaceChildren();
-    } else stage.replaceChildren(node);
+    } else if(!warmed) stage.replaceChildren(node);
+    const thumb=art?.querySelector("img");
+    if(node.dataset.yt && thumb?.naturalWidth){
+      const still=document.createElement("img");
+      still.className="startup-image";
+      still.alt="";
+      still.src=thumb.currentSrc || thumb.src;
+      still.style.cssText="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:3;pointer-events:none";
+      stage.append(still);
+      setTimeout(()=>still.remove(),3500);
+    }
     visiblePreviews.forEach(video => video.pause());
     syncShowreel();
     dialog.showModal();
-    modalYT=attachYT(node,false,true);
+    modalYT=warmed || attachYT(node,false,true);
+    warmed?.activate();
     if (node instanceof HTMLVideoElement) node.play().catch(() => {});
   }
 
@@ -1433,6 +1476,14 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     art.className = "media-trigger " + (kind === "reels" ? "reel-art" : kind === "vsl" ? "longform-art" : "project-art");
     art.setAttribute("aria-label", "Play " + (item.title || "video"));
     preview(item, art, deferPoster);
+    const schedulePlayer=()=>{
+      clearTimeout(intentTimer);
+      intentTimer=setTimeout(()=>prepareCard(item),240);
+    };
+    art.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")schedulePlayer()});
+    art.addEventListener("pointerleave",()=>clearTimeout(intentTimer));
+    art.addEventListener("focus",()=>{if(art.matches(":focus-visible"))schedulePlayer()});
+    art.addEventListener("blur",()=>clearTimeout(intentTimer));
     art.addEventListener("click", () => openVideo(item, art));
     const info = document.createElement("div");
     info.className = kind === "project" ? "project-info" : "media-info";
