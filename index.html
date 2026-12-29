@@ -716,6 +716,26 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 @media(max-width:700px){.topbar{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.topbar .brand{grid-area:1/1}.header-cta{grid-area:1/2}.header-links{grid-area:2/1/3/3;justify-content:center;flex-wrap:wrap;gap:clamp(14px,5vw,32px)}.header-links a{font-size:12px;min-height:34px}}
 @media(max-width:500px){.topbar{grid-template-columns:minmax(0,1fr) auto}.topbar .brand{font-size:clamp(10px,2.8vw,13px)}.header-links{grid-area:2/1/3/3;gap:clamp(14px,4vw,26px)}.header-links a{font-size:11px}.header-cta{grid-area:1/2}}
 </style>
+<style>
+/* Filtered projects share one grid across both carousel rows. */
+#projectGrid.is-filtered:not([hidden]){
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+ align-items:stretch;gap:clamp(8px,2vw,28px);overflow:visible;
+}
+#projectGrid.is-filtered .project-row:not([hidden]),
+#projectGrid.is-filtered .continuous-track,
+#projectGrid.is-filtered .project-continuous-set:not([data-copy]){
+ display:contents!important;mask:none;animation:none!important;
+}
+#projectGrid.is-filtered [hidden]{display:none!important}
+#projectGrid.is-filtered .project-continuous-set .project:not([hidden]){
+ width:100%;display:flex;flex-direction:column;
+}
+#projectGrid.is-filtered .project-art{width:100%;flex:none}
+#projectGrid.is-filtered .project-info,
+#projectGrid.is-filtered .project-info>div{display:flex;flex-direction:column;flex:1;width:100%}
+#projectGrid.is-filtered .project-info h3{flex:1;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <header class="shell topbar">
@@ -853,6 +873,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
    grid.classList.toggle("is-filtered",key!=="all");
    grid.querySelectorAll(".project-continuous-set[data-copy]").forEach(function(repeat){repeat.hidden=key!=="all"});
    grid.querySelectorAll(".project-row").forEach(function(row){row.classList.toggle("is-ready",key==="all")});
+   if(key==="all" && window.updateVideoMarquees) requestAnimationFrame(window.updateVideoMarquees);
    if(key==="reels"){grid.hidden=true;reels.hidden=false;vsl.hidden=true;return}
    if(key==="explainer"){grid.hidden=true;reels.hidden=true;vsl.hidden=false;return}
    reels.hidden=key!=="all";vsl.hidden=true;grid.hidden=false;
