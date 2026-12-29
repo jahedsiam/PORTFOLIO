@@ -1116,6 +1116,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       source.searchParams.set("loop", "1");
       if (media.kind === "youtube") {
         iframe.dataset.yt = media.id;
+        if (media.id === "UtvYqc1GM7U") source.searchParams.set("cc_load_policy","0");
         for (const [key,val] of Object.entries({playlist:media.id,controls:0,playsinline:1,rel:0,mute:1,enablejsapi:1,origin:location.origin})) source.searchParams.set(key,val);
       }
       iframe.src = source.href;
@@ -1251,6 +1252,16 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       b.type="button";b.setAttribute("aria-label",label);b.innerHTML=html;b.onclick=action;bar.append(b);return b;
     }
     let p,ready=false,wantsSound=startWithAudio;
+    const isShowreel = frame.dataset.yt === "UtvYqc1GM7U";
+    function clearPreviewCaptions(){
+      if (!isShowreel || !ready || !p) return;
+      try {
+        if (p.getOptions?.().includes("captions")) {
+          p.setOption("captions","track",{});
+          p.unloadModule?.("captions");
+        }
+      } catch {} // Caption support varies by player.
+    }
     const mutedIcon=icon("M2 9h5l6-5v16l-6-5H2zM16 8l3 3 3-3 1 1-3 3 3 3-1 1-3-3-3 3-1-1 3-3-3-3z");
     const sound=button("Unmute",mutedIcon,()=>{
       wantsSound=!wantsSound;
@@ -1294,8 +1305,9 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     api.then(()=>{
       if(!frame.isConnected)return;
       p=new YT.Player(frame,{events:{
-        onReady(){ready=true;applySound();if(!(hero&&(modalOpen||(reduceMotion&&!startWithAudio))))p.playVideo();else p.pauseVideo()},
-        onStateChange(e){const playing=e.data===1;toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
+        onApiChange:clearPreviewCaptions,
+        onReady(){ready=true;clearPreviewCaptions();applySound();if(!(hero&&(modalOpen||(reduceMotion&&!startWithAudio))))p.playVideo();else p.pauseVideo()},
+        onStateChange(e){const playing=e.data===1;if(playing)clearPreviewCaptions();toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
       }});
     });
     return {resume(){if(ready && !reduceMotion){p.mute();p.playVideo()}},stop(){if(ready)p.pauseVideo()},destroy(){clearInterval(ticker);bar.remove();p?.destroy()}};
