@@ -5,7 +5,7 @@
 <link rel="preload" as="image" href="/thumbnails/showreel.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
 <title>Sahin — Video Editor</title>
-<meta name="description" content="Jahedul Islam Sahin — video editor for product films, social content, ads and explainers.">
+<meta name="description" content="Jahedul Islam Sahin — video editor for product films, social content, podcast trailers and explainers.">
 <style>
 :root{--paper:#f3f0e8;--white:#faf9f5;--ink:#25241f;--muted:#6d6a61;--soft:#d9d4c8;--accent:#9b563d;--accent-dark:#74422f;--serif:Georgia,'Times New Roman',serif;--sans:Inter,Arial,sans-serif}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
@@ -741,14 +741,14 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     <div class="actions hero-actions"><a class="btn primary" href="#work">Explore selected work ↓</a><a class="btn secondary" href="#contact">Start a conversation ↗</a></div>
   </section>
   <section class="shell work" id="work">
-  <div class="section-head"><div><p class="section-label">Selected work</p><h2 class="section-heading">A few ways a story can move.</h2></div><p>Browse films, social edits, reels, ads, and video sales letters.</p></div>
+  <div class="section-head"><div><p class="section-label">Selected work</p><h2 class="section-heading">A few ways a story can move.</h2></div><p>Browse films, social edits, reels, podcast trailers, and video sales letters.</p></div>
   <div class="filters" role="group" aria-label="Filter projects">
-    <button class="filter active" data-filter="all">All work</button><button class="filter" data-filter="product">SaaS</button><button class="filter" data-filter="social">Social edits</button><button class="filter" data-filter="reels">Reels</button><button class="filter" data-filter="ads">Ads</button><button class="filter" data-filter="explainer">VSL</button>
+    <button class="filter active" data-filter="all">All work</button><button class="filter" data-filter="product">SaaS</button><button class="filter" data-filter="social">Social edits</button><button class="filter" data-filter="reels">Reels</button><button class="filter" data-filter="podcast">Podcast Trailer</button><button class="filter" data-filter="explainer">VSL</button>
   </div>
   <div class="project-grid" id="projectGrid" tabindex="0" aria-label="Project videos; scroll sideways to see more">
     <article class="project" data-category="product"><div class="project-art" style="--art:#d8c7b0"><small>Product film</small><span>Form / Function</span></div><div class="project-info"><div><h3>Product film</h3><p>Story-led product edit</p></div></div></article>
     <article class="project" data-category="social"><div class="project-art" style="--art:#d8d8cc"><small>Social edit</small><span>Cut to rhythm</span></div><div class="project-info"><div><h3>Short-form content</h3><p>Reels · Shorts · TikTok</p></div></div></article>
-    <article class="project" data-category="ads"><div class="project-art" style="--art:#d7c9c2"><small>Ad creative</small><span>Make it clear</span></div><div class="project-info"><div><h3>Ad creative</h3><p>Hook · Story · Action</p></div></div></article>
+    <article class="project" data-category="podcast"><div class="project-art" style="--art:#d7c9c2"><small>Podcast Trailer</small><span>A first listen</span></div><div class="project-info"><div><h3>Podcast Trailer</h3><p>Podcast highlights</p></div></div></article>
     <article class="project" data-category="explainer"><div class="project-art" style="--art:#c8d0ca"><small>VSL</small><span>Make the offer clear</span></div><div class="project-info"><div><h3>Video sales letter</h3><p>Clear, persuasive storytelling</p></div></div></article>
   </div>
   <p class="filter-empty" id="filterEmpty" hidden>No videos in this category yet. Explore the other work above.</p>
@@ -779,7 +779,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   <section class="services" id="services"><div class="shell"><p class="section-label">Services</p><h2 class="section-heading">From first cut to final frame.</h2><div class="service-grid">
     <article class="service"><span class="service-num">EDIT</span><h3>Long-form video</h3><p>YouTube, interviews, and stories shaped for a steady, natural flow.</p></article>
     <article class="service"><span class="service-num">SOCIAL</span><h3>Short-form edits</h3><p>Vertical videos with clear hooks, purposeful pacing, and captions.</p></article>
-    <article class="service"><span class="service-num">CAMPAIGN</span><h3>Ads & promos</h3><p>Product-focused edits built around a message viewers can follow.</p></article>
+    <article class="service"><span class="service-num">PODCAST</span><h3>Podcast Trailer</h3><p>I cut the strongest moments from your conversation into a short preview that gives listeners a reason to hear the full episode.</p></article>
     <article class="service"><span class="service-num">VSL</span><h3>Video sales letters</h3><p>Clear, persuasive stories that help people understand the offer.</p></article>
   </div></div></section>
   <section class="benefits shell" id="benefits"><div class="section-head"><div><p class="section-label">Benefits</p><h2 class="section-heading">Everything the edit needs.</h2></div><p>Thoughtful finishing keeps each video clear, consistent, and ready for the platform it’s made for.</p></div><div class="benefit-grid"><article><h3>Platform-ready cuts</h3><p>Versions shaped for vertical, square, and widescreen formats.</p></article><article><h3>Polished details</h3><p>Captions, sound, color, and motion graphics brought together in one edit.</p></article><article><h3>One clear workflow</h3><p>Share your brief, review the cut, and keep revisions organized.</p>
@@ -1289,10 +1289,11 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 
   function group(item) {
     const category = String(item.category || "").toLowerCase();
+    if (/podcast/.test(category + " " + String(item.title || "").toLowerCase())) return "podcast";
     if (item.orient === "portrait" || /reel|short|tiktok/.test(category)) return "reels";
     if (/vsl|explainer|sales letter/.test(category + " " + String(item.title || "").toLowerCase())) return "explainer";
     if (/product/.test(category)) return "product";
-    if (/\bad\b|promo|campaign/.test(category)) return "ads";
+
     if (/social/.test(category)) return "social";
     return "other";
   }
@@ -1450,7 +1451,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       const watch = document.createElement("button");
       watch.type = "button";
       watch.className = "showreel-open";
-      watch.setAttribute("aria-label","Play showreel");
+      watch.setAttribute("aria-label","Play Jahed Sahin’s Video Editing Showreel");
       watch.innerHTML = '<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 3v18l15-9z"/></svg>';
       watch.onclick = () => renderShowreel(item,true);
       showreelFrame.setAttribute("aria-label","Showreel");
@@ -1516,22 +1517,35 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       "lwyfzmtf": "8UHqKEbOtyI",
       "xkiwhknt": "1OnQtY_mD3U"
 };
+    const displayTitles = {
+      "zjq0d2do": "How to Get Clients Without Going Viral",
+      "8p0jrteu": "Where HubSpot Revenue Slips Away",
+      "rh08uy9g": "5 YouTube Videos for a 2027 Comeback",
+      "howx3nmj": "Othello’s Live Sales Playbook",
+      "x6h3qnzc": "Why Enterprise Sales Pitches Fall Flat",
+      "ovuy8f0o": "How to Win Commercial Service Contracts",
+      "lwyfzmtf": "Atria’s Sort by Impressions Feature",
+      "xkiwhknt": "Why Homeowners Regret Renovating"
+};
     const portfolio = items.filter(item => !["4y98utwd","9uqeo0bc","r6xb41oz"].includes(item.id)).map(item => {
       const id = youtubeIds[item.id];
       return id && savedPosters.get(item.id) === item.url
-        ? {...item, url: "https://youtu.be/" + id, thumb: "/thumbnails/" + item.id + ".jpg"}
+        ? {...item, title: displayTitles[item.id] || item.title, url: "https://youtu.be/" + id, thumb: "/thumbnails/" + item.id + ".jpg"}
         : item;
     });
+    if (!portfolio.some(v => v.url?.includes("dPRVrwBJ7vE"))) {
+      portfolio.unshift({id:"podcast-success", title:"What Does Success Mean to You?", category:"Podcast Trailer", orient:"landscape", url:"https://youtu.be/dPRVrwBJ7vE", thumb:""});
+    }
     // Leave the scroll position and active player intact during background refresh.
     const key = JSON.stringify(portfolio.map(v=>[v.id,v.title,v.category,v.orient,v.url,v.thumb]));
     if (key !== galleryKey && !modalOpen) {
       renderVideos(portfolio);
       galleryKey = key;
-      const filter = document.querySelector('[data-filter][aria-pressed="true"]');
+      const filter = document.querySelector('.filter.active[data-filter]');
       if (filter && filter.dataset.filter !== "all") filter.click();
     }
     if (heroKey !== showreel?.url && !heroYT && !showreelVideo && showreel?.url) {
-      renderShowreel(showreel.url === snapshot.showreel.url ? {...showreel,url:"https://youtu.be/UtvYqc1GM7U"} : showreel);
+      renderShowreel(showreel.url === snapshot.showreel.url ? {...showreel,title:"Jahed Sahin’s Video Editing Showreel",url:"https://youtu.be/UtvYqc1GM7U"} : showreel);
       heroKey = showreel.url;
     }
     updateEmail(email || snapshot.settings?.email);
