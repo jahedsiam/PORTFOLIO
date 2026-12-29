@@ -736,6 +736,20 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
 #projectGrid.is-filtered .project-info>div{display:flex;flex-direction:column;flex:1;width:100%}
 #projectGrid.is-filtered .project-info h3{flex:1;overflow-wrap:anywhere}
 </style>
+<style>
+#projectGrid .project .project-info h3,
+#reelViewport .reel-card .media-info h3,
+#longFormShowcase .longform-card .media-info h3 {
+ font-size:clamp(12px,1.45vw,16px);line-height:1.28;letter-spacing:-.015em;
+ font-weight:500;overflow-wrap:anywhere;text-wrap:balance;margin:0;
+}
+#projectGrid .project .project-info p {font-size:clamp(8px,.9vw,10px)}
+#projectGrid .project-continuous-set .project-info {padding-top:9px}
+#reelViewport .media-info,#longFormShowcase .media-info{padding-top:9px}
+@media(max-width:600px){
+ #projectGrid .project .project-info h3,#reelViewport .reel-card .media-info h3,#longFormShowcase .longform-card .media-info h3{font-size:11px}
+}
+</style>
 </head>
 <body>
 <header class="shell topbar">
@@ -1558,6 +1572,13 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     if (!portfolio.some(v => v.url?.includes("dPRVrwBJ7vE"))) {
       portfolio.unshift({id:"podcast-success", title:"What Does Success Mean to You?", category:"Podcast Trailer", orient:"landscape", url:"https://youtu.be/dPRVrwBJ7vE", thumb:""});
     }
+    const featured = [
+      ["qSy3foxaX_Y","Inside the $7 Trillion Forex Market"],
+      ["dio3F1NzURY","Visibility Sprint: Own Your Niche"],
+      ["d9D8VnBQ05I","How Trade Size Affects Your Mindset"]
+    ].filter(([id]) => !portfolio.some(v => v.url?.includes(id)))
+     .map(([id,title]) => ({id,title,category:"VSL",orient:"landscape",url:"https://youtu.be/"+id,thumb:""}));
+    portfolio.unshift(...featured);
     // Leave the scroll position and active player intact during background refresh.
     const key = JSON.stringify(portfolio.map(v=>[v.id,v.title,v.category,v.orient,v.url,v.thumb]));
     if (key !== galleryKey && !modalOpen) {
