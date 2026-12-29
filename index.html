@@ -1530,7 +1530,8 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     const portfolio = items.filter(item => !["4y98utwd","9uqeo0bc","r6xb41oz"].includes(item.id)).map(item => {
       const id = youtubeIds[item.id];
       return id && savedPosters.get(item.id) === item.url
-        ? {...item, title: displayTitles[item.id] || item.title, url: "https://youtu.be/" + id, thumb: "/thumbnails/" + item.id + ".jpg"}
+        ? {...item, title: displayTitles[item.id] || item.title,
+           category: ["ovuy8f0o", "xkiwhknt"].includes(item.id) ? "VSL" : item.category, url: "https://youtu.be/" + id, thumb: "/thumbnails/" + item.id + ".jpg"}
         : item;
     });
     if (!portfolio.some(v => v.url?.includes("dPRVrwBJ7vE"))) {
