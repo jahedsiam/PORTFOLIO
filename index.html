@@ -1201,15 +1201,26 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       const image = document.createElement("img");
       image.alt = "";
       image.loading = "lazy";
+      const wide = media?.kind === "youtube" && !item.thumb && item.orient === "landscape";
+      const sources = wide ? [thumbnail.replace("/hqdefault.jpg", "/maxresdefault.jpg"),
+        thumbnail.replace("/hqdefault.jpg", "/mqdefault.jpg"), thumbnail] : [thumbnail];
+      let sourceIndex = 0;
+      function fallbackPoster() {
+        if (++sourceIndex < sources.length) image.src = sources[sourceIndex];
+        else image.remove();
+      }
+      if (wide) {
+        art.style.overflow = "hidden";
+        image.style.cssText = "position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center";
+      }
       image.addEventListener("load", () => {
+        if (wide && image.naturalWidth <= 120) return fallbackPoster();
         image.classList.add("preview-ready");
         art.classList.add("has-preview");
-      }, {once:true});
-      image.addEventListener("error", () => {
-        image.remove();
-      }, {once:true});
+      });
+      image.addEventListener("error", fallbackPoster);
       art.append(image);
-      image.src = thumbnail;
+      image.src = sources[0];
     }
     // Still images are used while the video source is unavailable.
   }
