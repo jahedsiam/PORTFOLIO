@@ -4,6 +4,16 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preload" as="image" href="/thumbnails/showreel.jpg" fetchpriority="high">
 <link rel="preconnect" href="https://www.youtube-nocookie.com">
+<link rel="preconnect" href="https://www.youtube.com">
+<link rel="preconnect" href="https://i.ytimg.com">
+<script>
+if (!location.hash && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const yt = document.createElement("script");
+  yt.src="https://www.youtube.com/iframe_api";
+  yt.id="reel-api";
+  document.head.append(yt);
+}
+</script>
 <title>Sahin — Video Editor</title>
 <meta name="description" content="Jahedul Islam Sahin — video editor for product films, social content, podcast trailers and explainers.">
 <style>
@@ -1053,6 +1063,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       if (previewObserver) previewObserver.observe(video);
       else {visiblePreviews.add(video);playPreview(video)}
     }
+    heroYT?.restore();
     modalYT?.destroy();modalYT=null;
     stage.replaceChildren();
     modalOpen = false;
@@ -1238,12 +1249,17 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
   let api, heroYT, modalYT;
   function attachYT(frame,hero=false,startWithAudio=false) {
     if (!frame.dataset.yt) return;
-    const host=hero?showreelFrame:stage;
+    let host=hero?showreelFrame:stage, expanded=false, priorPause=false;
     const viewport=document.createElement("div");
     viewport.className="portfolio-screen";
     viewport.style.setProperty("--player-ratio",hero?"16/9":stage.style.aspectRatio);
     host.append(viewport);
     viewport.append(frame);
+    if(hero && host.querySelector("img")){
+      viewport.style.opacity="0";
+      viewport.style.transition="opacity .15s";
+      setTimeout(()=>viewport.style.opacity="1",6500);
+    }
     frame.tabIndex=-1;
     const bar=document.createElement("div");
     bar.className="reel-tools"+(hero?" hero-tools":"");
@@ -1307,6 +1323,7 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
     if(!api)api=new Promise(resolve=>{
       if(window.YT?.Player)return resolve();
       window.onYouTubeIframeAPIReady=()=>resolve();
+      if(document.getElementById("reel-api"))return;
       const script=document.createElement("script");script.src="https://www.youtube.com/iframe_api";document.head.append(script);
     });
     api.then(()=>{
@@ -1314,12 +1331,49 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       p=new YT.Player(frame,{events:{
         onApiChange:clearPreviewCaptions,
         onReady(){ready=true;clearPreviewCaptions();applySound();if(!pausedByUser && !(hero&&(modalOpen||(reduceMotion&&!startWithAudio))))p.playVideo();else p.pauseVideo()},
-        onStateChange(e){const playing=e.data===1;if(playing)clearPreviewCaptions();toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
+        onStateChange(e){const playing=e.data===1;if(playing){viewport.style.opacity="1";clearPreviewCaptions()}toggle.innerHTML=playing?pause:play;toggle.setAttribute("aria-label",playing?"Pause":"Play")}
       }});
     });
-    return {resume(){if(ready){wantsSound=false;applySound();if(!pausedByUser && !reduceMotion)p.playVideo()}},stop(){if(ready)p.pauseVideo()},destroy(){clearInterval(ticker);bar.remove();p?.destroy()}};
+    return {
+      expand(){
+        if(!ready || !stage.moveBefore || !hero || expanded)return false;
+        stage.moveBefore(viewport,null);
+        expanded=true;
+        priorPause=pausedByUser;
+        pausedByUser=false;
+        host=stage;
+        previewing=false;
+        bar.replaceChildren(toggle,seek,sound,full);
+        stage.append(bar);
+        viewport.style.opacity="1";
+        p.seekTo(0,true);
+        wantsSound=true;
+        applySound();
+        return true;
+      },
+      restore(){
+        if(!expanded)return;
+        expanded=false;
+        host=showreelFrame;
+        host.moveBefore(viewport,null);
+        host.append(bar);
+        bar.replaceChildren(toggle,sound);
+        pausedByUser=priorPause;
+        p.mute();
+        if(pausedByUser)p.pauseVideo();
+      },
+      resume(){if(ready){wantsSound=false;applySound();if(!pausedByUser && !reduceMotion)p.playVideo()}},stop(){if(ready)p.pauseVideo()},destroy(){clearInterval(ticker);bar.remove();p?.destroy()}};
   }
   function openVideo(item, art) {
+    if(art===showreelFrame && heroYT?.expand()){
+      modalOpen=true;
+      document.body.classList.add("media-open");
+      dialog.setAttribute("aria-label",item.title || "Showreel");
+      sizeVideoPreview(16,9);
+      visiblePreviews.forEach(video=>video.pause());
+      dialog.showModal();
+      return;
+    }
     const previewVideo = art?.querySelector("video");
     const reuse = previewVideo?.hasAttribute("src") && previewVideo.dataset.src === mediaType(item.url)?.src;
     const node = reuse ? previewVideo : player(item.url);
@@ -1564,7 +1618,8 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
         const begin = () => {
           if (watch.isConnected && !modalOpen && !document.hidden) renderShowreel(item,false,true);
         };
-        if ("IntersectionObserver" in window) {
+        if (!location.hash && !document.hidden && showreelFrame.getBoundingClientRect().top < innerHeight+200) begin();
+        else if ("IntersectionObserver" in window) {
           const observer = new IntersectionObserver(([entry]) => {
             if (!watch.isConnected) return observer.disconnect();
             if (entry.isIntersecting && !document.hidden && !modalOpen) {
@@ -1594,11 +1649,11 @@ body.media-open .continuous-track,body.pricing-open .continuous-track{animation-
       url.searchParams.set("mute","1");
       node.src = url.href;
     }
-    const previewButton = showreelFrame.querySelector(".showreel-open");
-    if (node.dataset.yt) showreelFrame.replaceChildren();
+
+    if (node.dataset.yt) {if(!preview)showreelFrame.replaceChildren()}
     else showreelFrame.replaceChildren(node);
     heroYT=attachYT(node,true);
-    if (preview && previewButton) showreelFrame.append(previewButton);
+
     showreelFrame.setAttribute("aria-label", item.title || "Showreel video");
     if (showreelVideo) {
       if (showreelObserver) showreelObserver.observe(showreelVideo);
